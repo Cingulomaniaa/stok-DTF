@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stok DTF" />
+  <title>Database Bahan DTF</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c6778;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok-bg: #bfdbfe;
+      --ok-text: #1e3a8a;
+      --warn-bg: #fef08a;
+      --warn-text: #854d0e;
+      --bad-bg: #fecaca;
+      --bad-text: #dc2626;
+      --border: #cbd5e1;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    .pwa-banner {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #64748b;
+      flex-shrink: 0;
+    }
+    .item-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .item-cat {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .badge.bad {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    @media (min-width: 560px) {
+      .manual-grid {
+        grid-template-columns: 1.2fr 1fr 1fr 0.8fr;
+      }
+    }
+    .manual-field label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .manual-field input {
+      padding: 7px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      width: 100%;
+    }
+    .selisih-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 35px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-outline {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      margin-top: 8px;
+    }
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      margin-top: 8px;
+    }
+    .row-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .row-actions button {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .row-actions button.save-btn {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .row-actions button.sync-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th,
+    td {
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    td.left,
+    th.left {
+      text-align: left;
+    }
+    th {
+      background: #dcfce7;
+      color: #111827;
+      font-weight: 700;
+    }
+    .cell-bad {
+      background: #fecaca;
+      color: #dc2626;
+      font-weight: 800;
+    }
+    .cell-warn {
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 800;
+    }
+    .cell-ok {
+      background: #bfdbfe;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .search-box {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="ios-hint" class="pwa-banner" style="display:none;">
+      Di iPhone/iPad (Safari): ketuk ikon <strong>Bagikan</strong> lalu pilih <strong>Tambah ke Layar Utama</strong> untuk memasang aplikasi ini.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('stok', this)">Stok DTF</button>
+      <button class="tab-btn" onclick="switchTab('opname', this)">Masuk / Keluar</button>
+      <button class="tab-btn" onclick="switchTab('tambah', this)">+ Bahan</button>
+      <button class="tab-btn" onclick="switchTab('laporan', this)">Tabel &amp; Laporan</button>
+    </div>
+
+    <!-- PANEL STOK -->
+    <div id="panel-stok" class="panel active">
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Cari White, Cyan, Magenta, Yellow, Black, Tepung, Pet Film, Cleaner..." oninput="renderStok()" />
+      </div>
+      <div class="filter-row" id="filter-row">
+        <button class="chip active" onclick="setFilter('all', this)">Semua</button>
+        <button class="chip" onclick="setFilter('alert', this)">Perlu Beli / Menipis</button>
+        <button class="chip" onclick="setFilter('Tinta DTF', this)">Tinta DTF</button>
+        <button class="chip" onclick="setFilter('Powder', this)">Tepung</button>
+        <button class="chip" onclick="setFilter('PET Film', this)">Pet Film</button>
+        <button class="chip" onclick="setFilter('Cleaner', this)">Cleaner</button>
+      </div>
+      <div id="stok-list"></div>
+    </div>
+
+    <!-- PANEL TRANSAKSI MASUK / KELUAR -->
+    <div id="panel-opname" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0">Input Manual Tanggal, Sistem &amp; Fisik</h3>
+        <form onsubmit="handleOpname(event)">
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" id="opname-date" required />
+          </div>
+          <div class="form-group">
+            <label>Bahan</label>
+            <select id="opname-item" onchange="fillOpnameDefaults()"></select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Sistem</label>
+              <input type="number" step="1" min="0" id="opname-system" required placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label>Fisik (kosongkan jika belum cek)</label>
+              <input type="number" step="1" min="0" id="opname-physical" placeholder="Kosongkan jika belum cek" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Catat Stok Masuk / Keluar</h3>
+        <form onsubmit="handleTransaksi(event)">
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" id="trx-date" required />
+          </div>
+          <div class="form-group">
+            <label>Jenis Transaksi</label>
+            <select id="trx-type">
+              <option value="keluar">Stok Keluar (Pemakaian)</option>
+              <option value="masuk">Stok Masuk (Restok)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bahan</label>
+            <select id="trx-item"></select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Jumlah</label>
+              <input type="number" step="1" min="1" id="trx-qty" required placeholder="Contoh: 5" />
+            </div>
+            <div class="form-group">
+              <label>Target Stok</label>
+              <select id="trx-mode">
+                <option value="both">Sistem &amp; Fisik</option>
+                <option value="system_only">Sistem Saja</option>
+                <option value="physical_only">Fisik Saja</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Riwayat (Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan)</h3>
+        <div class="table-wrap" id="trx-history"></div>
+      </div>
+    </div>
+
+    <!-- PANEL TAMBAH BAHAN -->
+    <div id="panel-tambah" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0">Tambah Bahan Baru</h3>
+        <form onsubmit="handleTambahBahan(event)">
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" id="new-date" required />
+          </div>
+          <div class="form-group">
+            <label>Bahan</label>
+            <input type="text" id="new-name" required placeholder="Contoh: Tinta White / Cyan / Tepung / Pet Film" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="new-cat">
+              <option value="Tinta DTF">Tinta DTF</option>
+              <option value="Powder">Powder</option>
+              <option value="PET Film">PET Film</option>
+              <option value="Cleaner">Cleaner</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Sistem</label>
+              <input type="number" step="1" min="0" id="new-sys" required value="0" />
+            </div>
+            <div class="form-group">
+              <label>Fisik</label>
+              <input type="number" step="1" min="0" id="new-phy" placeholder="Kosongkan jika belum cek" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Batas SEGERA BELI</label>
+              <input type="number" step="1" min="0" id="new-urgent" required value="5" />
+            </div>
+            <div class="form-group">
+              <label>Batas MENIPIS</label>
+              <input type="number" step="1" min="0" id="new-warn" required value="10" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Bahan</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANEL LAPORAN -->
+    <div id="panel-laporan" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0">Tabel Laporan (Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan)</h3>
+        <div class="table-wrap" id="stock-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Ringkasan &amp; Export File</h3>
+        <div id="report-summary" style="font-size:0.9rem; line-height:1.65;"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="exportCSV()">Export CSV (Tanggal, Bahan, Sistem, Fisik, Selisih, Peringatan)</button>
+        <button class="btn btn-outline" onclick="exportJSON()">Backup Data (JSON)</button>
+        <label style="margin-top:12px">Restore Backup JSON</label>
+        <input type="file" accept=".json" onchange="importJSON(event)" />
+        <button class="btn btn-danger" onclick="resetDemoData()">Reset ke Data Contoh (09/12/2026)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'db_bahan_dtf_pwa_v1';
+
+    function createIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, Math.round(size * 0.2));
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.round(size * 0.34)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DTF', size / 2, size * 0.44);
+
+      ctx.fillStyle = '#bfdbfe';
+      ctx.font = `bold ${Math.round(size * 0.14)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText('STOK', size / 2, size * 0.72);
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPWA() {
+      const icon192 = createIconDataUrl(192);
+      const icon512 = createIconDataUrl(512);
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = icon192;
+      document.head.appendChild(appleLink);
+
+      const manifestObj = {
+        name: 'Database Bahan DTF',
+        short_name: 'Stok DTF',
+        description: 'Pencatatan stok DTF (Tanggal, Bahan, Sistem, Fisik, Selisih & Peringatan)',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f4f6f9',
+        theme_color: '#1d4ed8',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = manifestUrl;
+      document.head.appendChild(manifestLink);
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        const swCode = `
+          const CACHE_NAME = 'stok-dtf-pwa-v1';
+          self.addEventListener('install', event => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll(['./']).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(
+              caches.keys().then(keys => Promise.all(
+                keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+              ))
+            );
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => cached))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (isIos && !isStandalone) {
+        document.getElementById('ios-hint').style.display = 'block';
+      }
+    }
+
+    function todayDate() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    const DEFAULT_DATA = {
+      items: [
+        { id: '1', updatedAt: '2026-12-09', name: 'White', category: 'Tinta DTF', color: '#ffffff', textColor: '#111827', systemStock: 603, physicalStock: 580, urgentAt: 200, warnAt: 250 },
+        { id: '2', updatedAt: '2026-12-09', name: 'Cyan', category: 'Tinta DTF', color: '#00ffff', textColor: '#111827', systemStock: 39, physicalStock: 37, urgentAt: 5, warnAt: 10 },
+        { id: '3', updatedAt: '2026-12-09', name: 'Magenta', category: 'Tinta DTF', color: '#ff00ff', textColor: '#111827', systemStock: 42, physicalStock: 38, urgentAt: 5, warnAt: 10 },
+        { id: '4', updatedAt: '2026-12-09', name: 'Yellow', category: 'Tinta DTF', color: '#ffff00', textColor: '#111827', systemStock: 33, physicalStock: 33, urgentAt: 5, warnAt: 10 },
+        { id: '5', updatedAt: '2026-12-09', name: 'Black', category: 'Tinta DTF', color: '#525252', textColor: '#ffffff', systemStock: 34, physicalStock: 35, urgentAt: 5, warnAt: 10 },
+        { id: '6', updatedAt: '2026-12-09', name: 'Tepung', category: 'Powder', color: '#ffffff', textColor: '#111827', systemStock: 380, physicalStock: 420, urgentAt: 5, warnAt: 10 },
+        { id: '7', updatedAt: '2026-12-09', name: 'Pet Film', category: 'PET Film', color: '#f4a261', textColor: '#111827', systemStock: 105, physicalStock: 104, urgentAt: 10, warnAt: 12 },
+        { id: '8', updatedAt: '2026-12-09', name: 'Cleaner', category: 'Cleaner', color: '#ffffff', textColor: '#111827', systemStock: 6, physicalStock: null, urgentAt: 2, warnAt: 5 }
+      ],
+      transactions: []
+    };
+
+    let db = loadData();
+    let currentFilter = 'all';
+
+    function parseStockVal(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const n = Number(val);
+      return Number.isNaN(n) ? null : Math.round(n);
+    }
+
+    function getThresholds(item) {
+      const lower = (item.name || '').toLowerCase();
+      if (lower.includes('white') || lower.includes('putih')) {
+        return { urgentAt: 200, warnAt: 250 };
+      }
+      if (lower.includes('cyan') || lower.includes('magenta') || lower.includes('yellow') || lower.includes('black')) {
+        return { urgentAt: 5, warnAt: 10 };
+      }
+      if (lower.includes('tepung') || lower.includes('powder')) {
+        return { urgentAt: 5, warnAt: 10 };
+      }
+      if (lower.includes('pet') || lower.includes('film')) {
+        return { urgentAt: 10, warnAt: 12 };
+      }
+      return {
+        urgentAt: Number.isFinite(Number(item.urgentAt)) ? Number(item.urgentAt) : 5,
+        warnAt: Number.isFinite(Number(item.warnAt)) ? Number(item.warnAt) : 10
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          items: Array.isArray(parsed.items)
+            ? parsed.items.map(i => {
+                const th = getThresholds(i);
+                return {
+                  ...i,
+                  updatedAt: i.updatedAt || todayDate(),
+                  systemStock: Math.round(Number(i.systemStock) || 0),
+                  physicalStock: parseStockVal(i.physicalStock),
+                  urgentAt: th.urgentAt,
+                  warnAt: th.warnAt
+                };
+              })
+            : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAll();
+    }
+
+    function initDefaultDates() {
+      const t = todayDate();
+      if (!document.getElementById('opname-date').value) document.getElementById('opname-date').value = t;
+      if (!document.getElementById('trx-date').value) document.getElementById('trx-date').value = t;
+      if (!document.getElementById('new-date').value) document.getElementById('new-date').value = t;
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+      renderAll();
+    }
+
+    function setFilter(filterVal, btn) {
+      currentFilter = filterVal;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderStok();
+    }
+
+    function getDiff(item) {
+      if (item.physicalStock === null || item.physicalStock === undefined) return null;
+      return Math.round(item.physicalStock - item.systemStock);
+    }
+
+    function formatDiff(diff) {
+      if (diff === null) return '-';
+      if (diff === 0) return '0';
+      return diff > 0 ? `+${diff}` : `${diff}`;
+    }
+
+    function getPeringatan(item) {
+      const hasPhy = item.physicalStock !== null && item.physicalStock !== undefined;
+      const checkQty = hasPhy ? item.physicalStock : item.systemStock;
+      const th = getThresholds(item);
+
+      if (checkQty <= th.urgentAt) {
+        return { cls: 'bad', cellCls: 'cell-bad', text: 'SEGERA BELI' };
+      }
+      if (checkQty <= th.warnAt) {
+        return { cls: 'warn', cellCls: 'cell-warn', text: 'MENIPIS' };
+      }
+      return { cls: 'ok', cellCls: 'cell-ok', text: 'AMAN' };
+    }
+
+    function renderSummary() {
+      const totalItems = db.items.length;
+      const urgentCount = db.items.filter(i => getPeringatan(i).text === 'SEGERA BELI').length;
+      const warnCount = db.items.filter(i => getPeringatan(i).text === 'MENIPIS').length;
+      const totalSys = db.items.reduce((a, i) => a + i.systemStock, 0);
+
+      document.getElementById('summary-grid').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Jenis Bahan</div><div class="stat-val">${totalItems} Item</div></div>
+        <div class="stat-card"><div class="stat-label">SEGERA BELI</div><div class="stat-val" style="color:#dc2626;">${urgentCount}</div></div>
+        <div class="stat-card"><div class="stat-label">MENIPIS</div><div class="stat-val" style="color:#854d0e;">${warnCount}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Sistem</div><div class="stat-val">${totalSys}</div></div>
+      `;
+    }
+
+    function renderStok() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const filtered = db.items.filter(i => {
+        const matchQuery = i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
+        if (!matchQuery) return false;
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'alert') {
+          const w = getPeringatan(i).text;
+          return w === 'SEGERA BELI' || w === 'MENIPIS';
+        }
+        return i.category === currentFilter;
+      });
+
+      const el = document.getElementById('stok-list');
+      if (!filtered.length) {
+        el.innerHTML = '<div class="card">Tidak ada bahan yang cocok dengan filter.</div>';
+        return;
+      }
+
+      el.innerHTML = filtered
+        .map(item => {
+          const diff = getDiff(item);
+          const warn = getPeringatan(item);
+          const th = getThresholds(item);
+          const diffText = formatDiff(diff);
+          const phyInputVal = item.physicalStock === null || item.physicalStock === undefined ? '' : item.physicalStock;
+          const swatchHtml = item.color ? `<span class="swatch" style="background:${item.color}"></span>` : '';
+
+          return `
+            <div class="card">
+              <div class="item-top">
+                <div class="item-title-wrap">
+                  ${swatchHtml}
+                  <div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-cat">${item.category} • Menipis ≤${th.warnAt} • Beli ≤${th.urgentAt}</div>
+                  </div>
+                </div>
+                <span class="badge ${warn.cls}">${warn.text}</span>
+              </div>
+
+              <div class="manual-grid">
+                <div class="manual-field">
+                  <label>Tanggal</label>
+                  <input type="date" id="date-${item.id}" value="${item.updatedAt}" />
+                </div>
+                <div class="manual-field">
+                  <label>Sistem</label>
+                  <input type="number" step="1" min="0" id="sys-${item.id}" value="${item.systemStock}" oninput="previewCardDiff('${item.id}')" />
+                </div>
+                <div class="manual-field">
+                  <label>Fisik</label>
+                  <input type="number" step="1" min="0" id="phy-${item.id}" value="${phyInputVal}" placeholder="-" oninput="previewCardDiff('${item.id}')" />
+                </div>
+                <div class="manual-field">
+                  <label>Selisih</label>
+                  <div class="selisih-pill" id="diff-${item.id}">${diffText}</div>
+                </div>
+              </div>
+
+              <div class="row-actions">
+                <button class="save-btn" onclick="saveCardManual('${item.id}')">Simpan</button>
+                <button class="sync-btn" onclick="syncToPhysical('${item.id}')">Samakan Sistem</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function previewCardDiff(id) {
+      const sysEl = document.getElementById(`sys-${id}`);
+      const phyEl = document.getElementById(`phy-${id}`);
+      const diffEl = document.getElementById(`diff-${id}`);
+      if (!sysEl || !phyEl || !diffEl) return;
+      const sys = parseInt(sysEl.value, 10) || 0;
+      const phy = parseStockVal(phyEl.value);
+      diffEl.textContent = phy === null ? '-' : formatDiff(phy - sys);
+    }
+
+    function saveCardManual(id) {
+      const item = db.items.find(i => i.id === id);
+      if (!item) return;
+
+      const dateVal = document.getElementById(`date-${id}`).value || todayDate();
+      const sysVal = parseInt(document.getElementById(`sys-${id}`).value, 10);
+      const phyVal = parseStockVal(document.getElementById(`phy-${id}`).value);
+
+      if (isNaN(sysVal) || sysVal < 0) {
+        alert('Stok sistem harus berupa angka 0 atau lebih.');
+        return;
+      }
+      if (phyVal !== null && phyVal < 0) {
+        alert('Stok fisik tidak boleh kurang dari 0.');
+        return;
+      }
+
+      item.updatedAt = dateVal;
+      item.systemStock = Math.round(sysVal);
+      item.physicalStock = phyVal;
+
+      const warn = getPeringatan(item);
+      db.transactions.unshift({
+        id: String(Date.now()),
+        date: dateVal,
+        name: item.name,
+        systemStock: item.systemStock,
+        physicalStock: item.physicalStock,
+        diff: getDiff(item),
+        warning: warn.text,
+        cellCls: warn.cellCls
+      });
+
+      saveData();
+      alert(`${item.name} tersimpan.`);
+    }
+
+    function syncToPhysical(id) {
+      const item = db.items.find(i => i.id === id);
+      if (!item) return;
+      const dateVal = document.getElementById(`date-${id}`)?.value || todayDate();
+      const phyVal = parseStockVal(document.getElementById(`phy-${id}`)?.value);
+      if (phyVal === null) {
+        alert('Isi stok fisik terlebih dahulu sebelum menyamakan sistem.');
+        return;
+      }
+
+      item.updatedAt = dateVal;
+      item.physicalStock = phyVal;
+      item.systemStock = phyVal;
+
+      const warn = getPeringatan(item);
+      db.transactions.unshift({
+        id: String(Date.now()),
+        date: dateVal,
+        name: item.name,
+        systemStock: item.systemStock,
+        physicalStock: item.physicalStock,
+        diff: 0,
+        warning: warn.text,
+        cellCls: warn.cellCls
+      });
+      saveData();
+    }
+
+    function renderSelects() {
+      const opts = db.items
+        .map(i => {
+          const pText = i.physicalStock === null ? '-' : i.physicalStock;
+          return `<option value="${i.id}">${i.name} (Sistem: ${i.systemStock} | Fisik: ${pText})</option>`;
+        })
+        .join('');
+
+      const opSel = document.getElementById('opname-item');
+      const trxSel = document.getElementById('trx-item');
+      const prevOp = opSel.value;
+      const prevTrx = trxSel.value;
+
+      opSel.innerHTML = opts;
+      trxSel.innerHTML = opts;
+
+      if (prevOp && db.items.some(i => i.id === prevOp)) opSel.value = prevOp;
+      if (prevTrx && db.items.some(i => i.id === prevTrx)) trxSel.value = prevTrx;
+      fillOpnameDefaults();
+    }
+
+    function fillOpnameDefaults() {
+      const id = document.getElementById('opname-item').value;
+      const item = db.items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('opname-system').value = item.systemStock;
+      document.getElementById('opname-physical').value = item.physicalStock === null ? '' : item.physicalStock;
+    }
+
+    function handleOpname(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('opname-date').value || todayDate();
+      const id = document.getElementById('opname-item').value;
+      const sysVal = parseInt(document.getElementById('opname-system').value, 10);
+      const phyVal = parseStockVal(document.getElementById('opname-physical').value);
+      const item = db.items.find(i => i.id === id);
+      if (!item || isNaN(sysVal) || sysVal < 0) return;
+
+      item.updatedAt = dateVal;
+      item.systemStock = Math.round(sysVal);
+      item.physicalStock = phyVal;
+
+      const warn = getPeringatan(item);
+      db.transactions.unshift({
+        id: String(Date.now()),
+        date: dateVal,
+        name: item.name,
+        systemStock: item.systemStock,
+        physicalStock: item.physicalStock,
+        diff: getDiff(item),
+        warning: warn.text,
+        cellCls: warn.cellCls
+      });
+
+      saveData();
+      alert('Data berhasil disimpan.');
+    }
+
+    function handleTransaksi(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('trx-date').value || todayDate();
+      const type = document.getElementById('trx-type').value;
+      const id = document.getElementById('trx-item').value;
+      const qty = parseInt(document.getElementById('trx-qty').value, 10);
+      const mode = document.getElementById('trx-mode').value;
+      const item = db.items.find(i => i.id === id);
+      if (!item || isNaN(qty) || qty <= 0) return;
+
+      const delta = type === 'masuk' ? qty : -qty;
+      const updateSys = mode === 'both' || mode === 'system_only';
+      const updatePhy = mode === 'both' || mode === 'physical_only';
+
+      if (updateSys && item.systemStock + delta < 0) {
+        alert('Stok sistem tidak mencukupi.');
+        return;
+      }
+      if (updatePhy && item.physicalStock !== null && item.physicalStock + delta < 0) {
+        alert('Stok fisik tidak mencukupi.');
+        return;
+      }
+
+      if (updateSys) item.systemStock = Math.round(item.systemStock + delta);
+      if (updatePhy) {
+        const basePhy = item.physicalStock === null ? 0 : item.physicalStock;
+        item.physicalStock = Math.round(basePhy + delta);
+      }
+      item.updatedAt = dateVal;
+
+      const warn = getPeringatan(item);
+      db.transactions.unshift({
+        id: String(Date.now()),
+        date: dateVal,
+        name: item.name,
+        systemStock: item.systemStock,
+        physicalStock: item.physicalStock,
+        diff: getDiff(item),
+        warning: warn.text,
+        cellCls: warn.cellCls
+      });
+
+      document.getElementById('trx-qty').value = '';
+      saveData();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('trx-history');
+      if (!db.transactions.length) {
+        el.innerHTML = '<p style="font-size:.85rem;color:#5c6778;">Belum ada riwayat perubahan.</p>';
+        return;
+      }
+      const rows = db.transactions
+        .slice(0, 30)
+        .map(
+          t => `
+          <tr>
+            <td>${formatDateID(t.date)}</td>
+            <td class="left"><strong>${t.name}</strong></td>
+            <td>${t.systemStock}</td>
+            <td>${t.physicalStock === null ? '' : t.physicalStock}</td>
+            <td>${formatDiff(t.diff)}</td>
+            <td class="${t.cellCls || ''}">${t.warning}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      el.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th class="left">Bahan</th>
+              <th>Sistem</th>
+              <th>Fisik</th>
+              <th>Selisih</th>
+              <th>Peringatan</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderStockTable() {
+      const rows = db.items
+        .map(i => {
+          const d = getDiff(i);
+          const warn = getPeringatan(i);
+          const bgStyle = i.color ? `style="background:${i.color};color:${i.textColor || '#111827'};font-weight:700;"` : '';
+          return `
+            <tr>
+              <td>${formatDateID(i.updatedAt)}</td>
+              <td class="left" ${bgStyle}>${i.name}</td>
+              <td>${i.systemStock}</td>
+              <td>${i.physicalStock === null ? '' : i.physicalStock}</td>
+              <td>${formatDiff(d)}</td>
+              <td class="${warn.cellCls}">${warn.text}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      document.getElementById('stock-table-wrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th class="left">Bahan</th>
+              <th>Sistem</th>
+              <th>Fisik</th>
+              <th>Selisih</th>
+              <th>Peringatan</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function handleTambahBahan(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('new-date').value || todayDate();
+      const name = document.getElementById('new-name').value.trim();
+      const category = document.getElementById('new-cat').value;
+      const systemStock = Math.round(parseInt(document.getElementById('new-sys').value, 10) || 0);
+      const physicalStock = parseStockVal(document.getElementById('new-phy').value);
+      const urgentAt = Math.round(parseInt(document.getElementById('new-urgent').value, 10) || 0);
+      const warnAt = Math.round(parseInt(document.getElementById('new-warn').value, 10) || 0);
+
+      db.items.push({
+        id: String(Date.now()),
+        updatedAt: dateVal,
+        name,
+        category,
+        color: '#ffffff',
+        textColor: '#111827',
+        systemStock,
+        physicalStock,
+        urgentAt,
+        warnAt
+      });
+
+      e.target.reset();
+      initDefaultDates();
+      saveData();
+      alert('Bahan berhasil ditambahkan.');
+    }
+
+    function renderReport() {
+      const urgentList = db.items.filter(i => getPeringatan(i).text === 'SEGERA BELI').map(i => i.name);
+      const warnList = db.items.filter(i => getPeringatan(i).text === 'MENIPIS').map(i => i.name);
+
+      document.getElementById('report-summary').innerHTML = `
+        <span style="color:#dc2626;font-weight:700;">SEGERA BELI (${urgentList.length}):</span> ${urgentList.length ? urgentList.join(', ') : '-'}<br/>
+        <span style="color:#854d0e;font-weight:700;">MENIPIS (${warnList.length}):</span> ${warnList.length ? warnList.join(', ') : '-'}
+      `;
+    }
+
+    function exportCSV() {
+      const rows = [['Tanggal', 'Bahan', 'Sistem', 'Fisik', 'Selisih', 'Peringatan']];
+      db.items.forEach(i => {
+        const warn = getPeringatan(i);
+        rows.push([
+          formatDateID(i.updatedAt),
+          i.name,
+          i.systemStock,
+          i.physicalStock === null ? '' : i.physicalStock,
+          formatDiff(getDiff(i)),
+          warn.text
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, 'database-bahan-dtf-pwa.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify(db, null, 2), 'backup-database-bahan-dtf-pwa.json', 'application/json');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.items)) throw new Error('Format tidak valid');
+          db = {
+            items: data.items.map(i => {
+              const th = getThresholds(i);
+              return {
+                ...i,
+                updatedAt: i.updatedAt || todayDate(),
+                systemStock: Math.round(Number(i.systemStock) || 0),
+                physicalStock: parseStockVal(i.physicalStock),
+                urgentAt: th.urgentAt,
+                warnAt: th.warnAt
+              };
+            }),
+            transactions: Array.isArray(data.transactions) ? data.transactions : []
+          };
+          saveData();
+          alert('Backup berhasil dipulihkan.');
+        } catch (err) {
+          alert('Gagal membaca file backup JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!confirm('Reset data ke contoh 09/12/2026?')) return;
+      db = structuredClone(DEFAULT_DATA);
+      saveData();
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      initDefaultDates();
+      renderSummary();
+      renderStok();
+      renderSelects();
+      renderHistory();
+      renderStockTable();
+      renderReport();
+    }
+
+    setupPWA();
+    renderAll();
+  </script>
+</body>
+</html>
