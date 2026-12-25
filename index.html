@@ -1406,5 +1406,310 @@
             textColor: item.textColor,
             systemStock: item.systemStock,
             spreadsheetStock: item.spreadsheetStock,
-    
-... (12 KB left)
+            physicalStock: item.physicalStock,
+            diff: getDiff(item),
+            warning: warn.text,
+            cellCls: warn.cellCls
+          });
+        }
+      });
+
+      return { mode: 'date', filterDate, rows };
+    }
+
+    function renderTable() {
+      populateReportDateOptions();
+      const { rows: reportRows } = getReportRowsData();
+
+      if (!reportRows.length) {
+        document.getElementById('stock-table-wrap').innerHTML =
+          `<div style="color:var(--muted); font-size:0.85rem; padding:10px 0;">Tidak ada data stok pada tanggal yang dipilih.</div>`;
+        return;
+      }
+
+      const rows = reportRows
+        .map(i => {
+          const bgStyle = i.color ? `style="background:${i.color};color:${i.textColor || '#111827'};font-weight:700;"` : '';
+          return `
+            <tr>
+              <td>${formatDateID(i.date)}</td>
+              <td class="left" ${bgStyle}>${i.name}</td>
+              <td>${i.systemStock}</td>
+              <td>${i.spreadsheetStock === null || i.spreadsheetStock === undefined ? '' : i.spreadsheetStock}</td>
+              <td>${i.physicalStock === null ? '' : i.physicalStock}</td>
+              <td>${formatDiff(i.diff)}</td>
+              <td class="${i.cellCls || ''}">${i.warning}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      document.getElementById('stock-table-wrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th class="left">Bahan</th>
+              <th>Sistem</th>
+              <th>Spreadsheet</th>
+              <th>Fisik</th>
+              <th>Selisih</th>
+              <th>Peringatan</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderList();
+      renderTable();
+      renderStatistik();
+    }
+
+    // Simpan semua input manual sekaligus & catat ke riwayat mingguan/bulanan
+    function saveAllManual() {
+      const dateVal = document.getElementById('input-date').value || todayDate();
+      let changedCount = 0;
+
+      for (const item of db.items) {
+        const sysEl = document.getElementById(`sys-${item.id}`);
+        const sprEl = document.getElementById(`spr-${item.id}`);
+        const phyEl = document.getElementById(`phy-${item.id}`);
+        if (!sysEl || !phyEl) continue;
+
+        const sysVal = parseInt(sysEl.value, 10);
+        const sprVal = sprEl ? parseStockVal(sprEl.value) : null;
+        const phyVal = parseStockVal(phyEl.value);
+        if (isNaN(sysVal) || sysVal < 0) {
+          showToast(`Stok sistem ${item.name} harus >= 0`);
+          return;
+        }
+        if (sprVal !== null && sprVal < 0) {
+          showToast(`Stok spreadsheet ${item.name} harus >= 0`);
+          return;
+        }
+        if (phyVal !== null && phyVal < 0) {
+          showToast(`Stok fisik ${item.name} harus >= 0`);
+          return;
+        }
+
+        const prevSys = item.systemStock;
+        const prevSpr = item.spreadsheetStock ?? null;
+        const prevPhy = item.physicalStock;
+        const prevEffective = getEffectiveStock(prevSys, prevSpr, prevPhy);
+
+        // Cek apakah sudah ada catatan opname pada tanggal yang sama (untuk mengoreksi salah ketik)
+        const existingTodayIdx = db.transactions.findIndex(
+          t => t.name === item.name && t.date === dateVal
+        );
+
+        item.updatedAt = dateVal;
+        item.systemStock = Math.round(sysVal);
+        item.spreadsheetStock = sprVal;
+        item.physicalStock = phyVal;
+
+        const newEffective = getEffectiveStock(item.systemStock, item.spreadsheetStock, item.physicalStock);
+
+        if (prevSys !== item.systemStock || prevSpr !== item.spreadsheetStock || prevPhy !== item.physicalStock) {
+          const warn = getPeringatan(item);
+
+          // Jika hari ini sudah pernah simpan bahan ini, pakai saldo baseline sebelum opname hari ini
+          let baselineEffective = prevEffective;
+          if (existingTodayIdx !== -1) {
+            const oldTrx = db.transactions[existingTodayIdx];
+            const oldEff = getEffectiveStock(
+              oldTrx.systemStock,
+              oldTrx.spreadsheetStock ?? null,
+              oldTrx.physicalStock
+            );
+            baselineEffective =
+              oldTrx.baselineEffective !== undefined
+                ? Number(oldTrx.baselineEffective)
+                : oldEff + (Number(oldTrx.usedQty) || 0) - (Number(oldTrx.inQty) || 0);
+          }
+
+          const diffEffective = newEffective - baselineEffective;
+          const usedQty = diffEffective < 0 ? Math.abs(diffEffective) : 0;
+          const inQty = diffEffective > 0 ? diffEffective : 0;
+
+          const trxRecord = {
+            id: existingTodayIdx !== -1 ? db.transactions[existingTodayIdx].id : String(Date.now()) + '-' + item.id,
+            date: dateVal,
+            time: nowTime(),
+            name: item.name,
+            systemStock: item.systemStock,
+            spreadsheetStock: item.spreadsheetStock,
+            physicalStock: item.physicalStock,
+            diff: getDiff(item),
+            baselineEffective,
+            usedQty,
+            inQty,
+            warning: warn.text,
+            cellCls: warn.cellCls
+          };
+
+          if (existingTodayIdx !== -1) {
+            db.transactions[existingTodayIdx] = trxRecord;
+          } else {
+            db.transactions.unshift(trxRecord);
+          }
+          changedCount++;
+        }
+      }
+
+      if (db.transactions.length > 500) {
+        db.transactions = db.transactions.slice(0, 500);
+      }
+
+      saveDB();
+      renderAll();
+      showToast(changedCount > 0 ? `${changedCount} perubahan stok disimpan` : 'Stok berhasil disimpan');
+    }
+
+    function handleTambahBahan(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('new-date').value || todayDate();
+      const name = document.getElementById('new-name').value.trim();
+      const category = document.getElementById('new-cat').value;
+      const systemStock = Math.round(parseInt(document.getElementById('new-sys').value, 10) || 0);
+      const physicalStock = parseStockVal(document.getElementById('new-phy').value);
+      const urgentAt = Math.round(parseInt(document.getElementById('new-urgent').value, 10) || 0);
+      const warnAt = Math.round(parseInt(document.getElementById('new-warn').value, 10) || 0);
+
+      db.items.push({
+        id: String(Date.now()),
+        updatedAt: dateVal,
+        name,
+        category,
+        color: '#ffffff',
+        textColor: '#111827',
+        systemStock,
+        spreadsheetStock: 0,
+        physicalStock,
+        urgentAt,
+        warnAt
+      });
+
+      saveDB();
+      e.target.reset();
+      document.getElementById('new-date').value = todayDate();
+      document.getElementById('new-sys').value = 0;
+      document.getElementById('new-urgent').value = 5;
+      document.getElementById('new-warn').value = 10;
+      switchTab('stok');
+      renderAll();
+      showToast(`${name} ditambahkan`);
+    }
+
+    function exportCSV() {
+      const { mode, filterDate, rows: reportRows } = getReportRowsData();
+      const rows = [['Tanggal', 'Bahan', 'Sistem', 'Spreadsheet', 'Fisik', 'Selisih', 'Peringatan']];
+      reportRows.forEach(i => {
+        rows.push([
+          formatDateID(i.date),
+          i.name,
+          i.systemStock,
+          i.spreadsheetStock === null || i.spreadsheetStock === undefined ? '' : i.spreadsheetStock,
+          i.physicalStock === null ? '' : i.physicalStock,
+          formatDiff(i.diff),
+          i.warning
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = mode === 'date' ? filterDate : todayDate();
+      a.download = `database-bahan-dtf-${suffix}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-stok-dtf-${todayDate()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.items)) throw new Error();
+          db = {
+            items: data.items.map(i => {
+              const th = getThresholds(i);
+              return {
+                ...i,
+                updatedAt: i.updatedAt || todayDate(),
+                systemStock: Math.round(Number(i.systemStock) || 0),
+                spreadsheetStock: parseStockVal(i.spreadsheetStock),
+                physicalStock: parseStockVal(i.physicalStock),
+                urgentAt: th.urgentAt,
+                warnAt: th.warnAt
+              };
+            }),
+            transactions: Array.isArray(data.transactions) ? data.transactions : []
+          };
+          saveDB();
+          renderAll();
+          showToast('Backup berhasil dipulihkan');
+        } catch (err) {
+          showToast('File JSON tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+      document.getElementById('sticky-save-bar').style.display = tabName === 'stok' ? 'block' : 'none';
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        renderList();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+
+    document.getElementById('form-tambah').addEventListener('submit', handleTambahBahan);
+    document.getElementById('form-edit').addEventListener('submit', handleEditBahan);
+    document.getElementById('edit-modal').addEventListener('click', e => {
+      if (e.target.id === 'edit-modal') closeEditModal();
+    });
+
+    // Init
+    document.getElementById('input-date').value = todayDate();
+    document.getElementById('new-date').value = todayDate();
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    renderAll();
+    initStorageSync();
+  </script>
+</body>
+</html>
