@@ -36,31 +36,56 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 18px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
     header h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
     .storage-pill {
-      display: inline-block;
-      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       color: #e0e7ff;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .storage-pill.connected {
       background: #dcfce7;
       color: #166534;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f87171;
+      flex-shrink: 0;
+    }
+    .storage-pill.connected .status-dot {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+    .storage-pill.connecting .status-dot {
+      background: #facc15;
     }
 
     .container {
@@ -79,7 +104,17 @@
     }
 
     /* Bar Atas Waktu & Tanggal Input */
+    .date-batik-card {
+      position: relative;
+      overflow: hidden;
+      background-color: #f8faff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='translate(28,28)' fill='%231a47b8' fill-opacity='0.12'%3E%3Ccircle r='2.4' fill='%23d97706' fill-opacity='0.28'/%3E%3Cellipse cx='0' cy='-9' rx='2.2' ry='5.2'/%3E%3Cellipse cx='0' cy='9' rx='2.2' ry='5.2'/%3E%3Cellipse cx='-9' cy='0' rx='5.2' ry='2.2'/%3E%3Cellipse cx='9' cy='0' rx='5.2' ry='2.2'/%3E%3Cellipse cx='0' cy='-8.5' rx='2' ry='4.8' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='8.5' rx='2' ry='4.8' transform='rotate(45)'/%3E%3Cellipse cx='-8.5' cy='0' rx='4.8' ry='2' transform='rotate(45)'/%3E%3Cellipse cx='8.5' cy='0' rx='4.8' ry='2' transform='rotate(45)'/%3E%3C/g%3E%3Cg fill='%23d97706' fill-opacity='0.22'%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='56' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='56' r='2.2'/%3E%3Ccircle cx='56' cy='56' r='2.2'/%3E%3Ccircle cx='28' cy='0' r='1.3'/%3E%3Ccircle cx='28' cy='56' r='1.3'/%3E%3Ccircle cx='0' cy='28' r='1.3'/%3E%3Ccircle cx='56' cy='28' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 48px 48px;
+      border: 1px solid #cdd9f2;
+    }
     .top-bar {
+      position: relative;
+      z-index: 1;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -87,8 +122,26 @@
       flex-wrap: wrap;
     }
     .live-clock {
-      font-size: 0.85rem;
-      color: var(--text);
+      font-size: 0.86rem;
+      color: #0f296b;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.86);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(26, 71, 184, 0.14);
+    }
+    .date-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.86);
+      padding: 3px 4px 3px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(26, 71, 184, 0.14);
+    }
+    .date-picker-wrap label {
+      font-size: 0.82rem;
+      color: #1e3a8a;
       font-weight: 700;
     }
     .date-picker-wrap {
@@ -192,23 +245,34 @@
     }
 
     /* Kartu Input Manual per Bahan */
+    .item-card {
+      border-left: 4px solid #cbd5e1;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .item-card.unsaved {
+      border-color: #3b82f6;
+      background: #f8fbff;
+    }
+    .item-card.checked-done {
+      opacity: 0.78;
+    }
     .item-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .item-title-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .swatch {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #94a3b8;
       flex-shrink: 0;
     }
     .item-name {
@@ -216,13 +280,20 @@
       font-size: 1rem;
     }
     .item-cat {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
     }
+    .item-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -232,36 +303,53 @@
 
     .manual-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       align-items: end;
     }
-    @media (min-width: 560px) {
-      .manual-grid {
-        grid-template-columns: 1fr 1fr 1fr 0.85fr;
-      }
-    }
     .manual-field label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       font-weight: 600;
       margin-bottom: 4px;
+      text-align: center;
     }
     .manual-field input {
       width: 100%;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 1.02rem;
+      text-align: center;
+      padding: 9px 6px;
     }
-    .selisih-pill {
-      padding: 9px 10px;
-      border-radius: 10px;
+    .selisih-bar {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
     }
+    .selisih-bar .selisih-val {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .selisih-bar.diff-plus {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .selisih-bar.diff-plus .selisih-val { color: var(--ok); }
+    .selisih-bar.diff-minus {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .selisih-bar.diff-minus .selisih-val { color: var(--danger); }
 
     /* Tombol Simpan Bawah */
     .sticky-save-bar {
@@ -380,6 +468,8 @@
       cursor: pointer;
     }
     .mini-btn:hover { background: #e2e8f0; }
+    .mini-btn.restock { color: var(--primary); border-color: #bfdbfe; background: #eff6ff; }
+    .mini-btn.checked { color: var(--ok); border-color: #bbf7d0; background: #dcfce7; }
     .mini-btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
     .modal-backdrop {
       display: none;
@@ -422,18 +512,23 @@
 </head>
 <body>
   <header>
-    <h1>Database Bahan DTF</h1>
-    <div id="storage-mode" class="storage-pill">Menghubungkan database...</div>
+    <div class="header-inner">
+      <h1>Database Bahan DTF</h1>
+      <div id="storage-mode" class="storage-pill connecting" onclick="manualReconnect()" title="Ketuk untuk hubungkan ulang">
+        <span class="status-dot"></span>
+        <span id="storage-text">Menghubungkan...</span>
+      </div>
+    </div>
   </header>
 
   <div class="container">
     <!-- Tanggal & Waktu -->
-    <div class="card">
+    <div class="card date-batik-card" style="padding:10px 14px;">
       <div class="top-bar">
         <div class="live-clock" id="live-clock">Memuat waktu...</div>
         <div class="date-picker-wrap">
           <label for="input-date">Tanggal</label>
-          <input type="date" id="input-date" />
+          <input type="date" id="input-date" style="padding:5px 8px; font-size:0.86rem;" />
         </div>
       </div>
     </div>
@@ -590,7 +685,34 @@
   <!-- Tombol Simpan Semua Input Manual -->
   <div class="sticky-save-bar" id="sticky-save-bar">
     <div class="sticky-save-inner">
-      <button class="btn btn-primary" onclick="saveAllManual()">Simpan Semua Stok</button>
+      <button class="btn btn-primary" id="btn-save-all" onclick="saveAllManual()">Simpan Semua Stok</button>
+    </div>
+  </div>
+
+  <!-- Modal Restock Cepat -->
+  <div class="modal-backdrop" id="restock-modal">
+    <div class="modal-card">
+      <h3 style="margin-top:0; margin-bottom:4px;" id="restock-title">Tambah Restock Bahan</h3>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Menambah stok pembelian baru tanpa mengurangi hitungan pemakaian mingguan.</div>
+      <form id="form-restock" class="form-grid">
+        <input type="hidden" id="restock-id" />
+        <div class="field">
+          <label for="restock-target">Tambahkan ke kolom</label>
+          <select id="restock-target">
+            <option value="both">Sistem &amp; Fisik (Stok Masuk Gudang)</option>
+            <option value="sys">Stok Sistem Saja</option>
+            <option value="phy">Stok Fisik Saja</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="restock-qty">Jumlah Masuk (+)</label>
+          <input type="number" inputmode="numeric" id="restock-qty" step="1" min="1" placeholder="Contoh: 1000" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:0.85rem;" onclick="closeRestockModal()">Batal</button>
+          <button type="submit" class="btn btn-primary" style="padding:9px 14px; font-size:0.85rem;">Tambah Stok</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -661,16 +783,32 @@
     function updateStorageBadge(mode) {
       backendMode = mode;
       const el = document.getElementById('storage-mode');
-      if (!el) return;
+      const txt = document.getElementById('storage-text');
+      if (!el || !txt) return;
+      el.classList.remove('connected', 'connecting');
       if (mode === 'cloudflare') {
-        el.textContent = 'Terhubung: Cloudflare 24 Jam';
+        txt.textContent = 'Cloudflare Online';
         el.classList.add('connected');
       } else if (mode === 'xampp') {
-        el.textContent = 'Terhubung: XAMPP MySQL';
+        txt.textContent = 'XAMPP Online';
         el.classList.add('connected');
+      } else if (mode === 'connecting') {
+        txt.textContent = 'Menghubungkan...';
+        el.classList.add('connecting');
       } else {
-        el.textContent = 'Mode Offline (LocalStorage)';
-        el.classList.remove('connected');
+        txt.textContent = 'Offline • Hubungkan Ulang';
+      }
+    }
+
+    async function manualReconnect() {
+      updateStorageBadge('connecting');
+      await initStorageSync();
+      if (backendMode === 'cloudflare') {
+        showToast('Cloudflare Online');
+      } else if (backendMode === 'xampp') {
+        showToast('XAMPP Online');
+      } else {
+        showToast('Gagal terhubung ke Cloudflare (cek koneksi/DNS)');
       }
     }
 
@@ -678,7 +816,7 @@
       if (!url) return false;
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3500);
+        const timer = setTimeout(() => controller.abort(), 12000);
         const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
         clearTimeout(timer);
         if (!res.ok) return false;
@@ -690,7 +828,6 @@
         updateStorageBadge(modeName);
 
         if (data.empty) {
-          // Database cloud/server masih kosong -> unggah data lokal saat ini sebagai isi awal
           await syncToBackend();
           return true;
         }
@@ -826,6 +963,7 @@
     let db = loadDB();
     let activeFilter = 'ALL';
     let searchQuery = '';
+    const checkedSessionIds = new Set();
 
     function saveDB() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -947,9 +1085,14 @@
           const sprInputVal = item.spreadsheetStock === null || item.spreadsheetStock === undefined ? '' : item.spreadsheetStock;
           const phyInputVal = item.physicalStock === null || item.physicalStock === undefined ? '' : item.physicalStock;
           const swatchHtml = item.color ? `<span class="swatch" style="background:${item.color}"></span>` : '';
+          const accentColor = item.color && item.color.toLowerCase() !== '#ffffff' ? item.color : '#94a3b8';
+          const isChecked = checkedSessionIds.has(String(item.id));
+          const hasReal = (item.spreadsheetStock !== null && item.spreadsheetStock !== undefined) || (item.physicalStock !== null && item.physicalStock !== undefined);
+          const totalReal = hasReal ? ((item.spreadsheetStock || 0) + (item.physicalStock || 0)) : '-';
+          const diffBarCls = diff === null || diff === 0 ? '' : (diff > 0 ? 'diff-plus' : 'diff-minus');
 
           return `
-            <div class="card">
+            <div class="card item-card ${isChecked ? 'checked-done' : ''}" id="card-${item.id}" style="border-left-color:${accentColor}">
               <div class="item-top">
                 <div class="item-title-wrap">
                   ${swatchHtml}
@@ -958,8 +1101,10 @@
                     <div class="item-cat">${item.category} • Menipis ≤${th.warnAt} • Beli ≤${th.urgentAt}</div>
                   </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px;">
+                <div class="item-actions-top">
                   <span class="badge ${warn.cls}">${warn.text}</span>
+                  <button type="button" class="mini-btn restock" onclick="openRestockModal('${item.id}')">+ Restock</button>
+                  <button type="button" class="mini-btn ${isChecked ? 'checked' : ''}" onclick="toggleChecked('${item.id}')">${isChecked ? '✓ Dicek' : 'Cek'}</button>
                   <button type="button" class="mini-btn" onclick="openEditModal('${item.id}')">Edit</button>
                 </div>
               </div>
@@ -967,25 +1112,63 @@
               <div class="manual-grid">
                 <div class="manual-field">
                   <label for="sys-${item.id}">Sistem</label>
-                  <input type="number" id="sys-${item.id}" step="1" min="0" value="${item.systemStock}" oninput="previewRow('${item.id}')" />
+                  <input type="number" inputmode="numeric" id="sys-${item.id}" step="1" min="0" value="${item.systemStock}" oninput="previewRow('${item.id}')" />
                 </div>
                 <div class="manual-field">
                   <label for="spr-${item.id}">Spreadsheet</label>
-                  <input type="number" id="spr-${item.id}" step="1" min="0" placeholder="0" value="${sprInputVal}" oninput="previewRow('${item.id}')" />
+                  <input type="number" inputmode="numeric" id="spr-${item.id}" step="1" min="0" placeholder="0" value="${sprInputVal}" oninput="previewRow('${item.id}')" />
                 </div>
                 <div class="manual-field">
                   <label for="phy-${item.id}">Fisik</label>
-                  <input type="number" id="phy-${item.id}" step="1" min="0" placeholder="Isi fisik" value="${phyInputVal}" oninput="previewRow('${item.id}')" />
+                  <input type="number" inputmode="numeric" id="phy-${item.id}" step="1" min="0" placeholder="Isi" value="${phyInputVal}" oninput="previewRow('${item.id}')" />
                 </div>
-                <div class="manual-field">
-                  <label>Selisih</label>
-                  <div class="selisih-pill" id="diff-${item.id}">${diffText}</div>
-                </div>
+              </div>
+
+              <div class="selisih-bar ${diffBarCls}" id="diff-bar-${item.id}">
+                <span>Total Real (Spr + Fisik): <strong id="real-${item.id}" style="color:var(--text)">${totalReal}</strong></span>
+                <span>Selisih: <span class="selisih-val" id="diff-${item.id}">${diffText}</span></span>
               </div>
             </div>
           `;
         })
         .join('');
+      updateUnsavedState();
+    }
+
+    function toggleChecked(id) {
+      const key = String(id);
+      if (checkedSessionIds.has(key)) {
+        checkedSessionIds.delete(key);
+      } else {
+        checkedSessionIds.add(key);
+      }
+      renderList();
+    }
+
+    function updateUnsavedState() {
+      let unsavedCount = 0;
+      db.items.forEach(item => {
+        const sysEl = document.getElementById(`sys-${item.id}`);
+        const sprEl = document.getElementById(`spr-${item.id}`);
+        const phyEl = document.getElementById(`phy-${item.id}`);
+        const cardEl = document.getElementById(`card-${item.id}`);
+        if (!sysEl || !phyEl || !cardEl) return;
+
+        const sysVal = parseInt(sysEl.value, 10);
+        const sprVal = sprEl ? parseStockVal(sprEl.value) : null;
+        const phyVal = parseStockVal(phyEl.value);
+        const prevSpr = item.spreadsheetStock ?? null;
+        const prevPhy = item.physicalStock ?? null;
+
+        const isDirty = (!isNaN(sysVal) && sysVal !== item.systemStock) || sprVal !== prevSpr || phyVal !== prevPhy;
+        cardEl.classList.toggle('unsaved', isDirty);
+        if (isDirty) unsavedCount++;
+      });
+
+      const saveBtn = document.getElementById('btn-save-all');
+      if (saveBtn) {
+        saveBtn.textContent = unsavedCount > 0 ? `Simpan ${unsavedCount} Perubahan Stok` : 'Simpan Semua Stok';
+      }
     }
 
     function previewRow(id) {
@@ -994,17 +1177,76 @@
       const sprEl = document.getElementById(`spr-${id}`);
       const phyEl = document.getElementById(`phy-${id}`);
       const diffEl = document.getElementById(`diff-${id}`);
+      const realEl = document.getElementById(`real-${id}`);
+      const barEl = document.getElementById(`diff-bar-${id}`);
       if (!item || !sysEl || !phyEl || !diffEl) return;
 
       const sysVal = parseInt(sysEl.value, 10);
       const sprVal = sprEl ? parseStockVal(sprEl.value) : null;
       const phyVal = parseStockVal(phyEl.value);
+      updateUnsavedState();
+
       if (isNaN(sysVal) || (sprVal === null && phyVal === null)) {
         diffEl.textContent = '-';
+        if (realEl) realEl.textContent = '-';
+        if (barEl) barEl.classList.remove('diff-plus', 'diff-minus');
         return;
       }
-      const diff = Math.round(((sprVal || 0) + (phyVal || 0)) - sysVal);
+      const totalReal = (sprVal || 0) + (phyVal || 0);
+      const diff = Math.round(totalReal - sysVal);
+      if (realEl) realEl.textContent = totalReal;
       diffEl.textContent = formatDiff(diff);
+      if (barEl) {
+        barEl.classList.remove('diff-plus', 'diff-minus');
+        if (diff > 0) barEl.classList.add('diff-plus');
+        if (diff < 0) barEl.classList.add('diff-minus');
+      }
+    }
+
+    // Restock Cepat tanpa merusak hitungan pemakaian mingguan
+    function openRestockModal(id) {
+      const item = db.items.find(i => String(i.id) === String(id));
+      if (!item) return;
+      document.getElementById('restock-id').value = item.id;
+      document.getElementById('restock-title').textContent = `Restock: ${item.name}`;
+      document.getElementById('restock-qty').value = '';
+      document.getElementById('restock-modal').classList.add('open');
+      setTimeout(() => document.getElementById('restock-qty').focus(), 50);
+    }
+
+    function closeRestockModal() {
+      document.getElementById('restock-modal').classList.remove('open');
+    }
+
+    function handleRestockSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('restock-id').value;
+      const target = document.getElementById('restock-target').value;
+      const qty = parseInt(document.getElementById('restock-qty').value, 10);
+      const item = db.items.find(i => String(i.id) === String(id));
+      if (!item || isNaN(qty) || qty <= 0) return;
+
+      const dateVal = document.getElementById('input-date').value || todayDate();
+      if (target === 'both' || target === 'sys') {
+        item.systemStock = Math.max(0, (Number(item.systemStock) || 0) + qty);
+      }
+      if (target === 'both' || target === 'phy') {
+        item.physicalStock = Math.max(0, (Number(item.physicalStock) || 0) + qty);
+      }
+      item.updatedAt = dateVal;
+
+      // Sesuaikan baseline transaksi hari ini jika ada agar tidak memicu selisih palsu
+      const todayTrx = db.transactions.find(t => t.name === item.name && t.date === dateVal);
+      if (todayTrx && (target === 'both' || target === 'phy')) {
+        todayTrx.baselineEffective = (Number(todayTrx.baselineEffective) || 0) + qty;
+        todayTrx.systemStock = item.systemStock;
+        todayTrx.physicalStock = item.physicalStock;
+      }
+
+      saveDB();
+      closeRestockModal();
+      renderAll();
+      showToast(`+${qty} ${item.name} berhasil ditambahkan`);
     }
 
     // Statistik Mingguan & Bulanan (Siklus Jumat - Kamis sesuai jadwal stok opname)
@@ -1516,7 +1758,6 @@
         if (prevSys !== item.systemStock || prevSpr !== item.spreadsheetStock || prevPhy !== item.physicalStock) {
           const warn = getPeringatan(item);
 
-          // Jika hari ini sudah pernah simpan bahan ini, pakai saldo baseline sebelum opname hari ini
           let baselineEffective = prevEffective;
           if (existingTodayIdx !== -1) {
             const oldTrx = db.transactions[existingTodayIdx];
@@ -1699,8 +1940,12 @@
 
     document.getElementById('form-tambah').addEventListener('submit', handleTambahBahan);
     document.getElementById('form-edit').addEventListener('submit', handleEditBahan);
+    document.getElementById('form-restock').addEventListener('submit', handleRestockSubmit);
     document.getElementById('edit-modal').addEventListener('click', e => {
       if (e.target.id === 'edit-modal') closeEditModal();
+    });
+    document.getElementById('restock-modal').addEventListener('click', e => {
+      if (e.target.id === 'restock-modal') closeRestockModal();
     });
 
     // Init
