@@ -3,118 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Stok DTF" />
-  <title>Database Bahan DTF - PWA</title>
+  <title>Database Bahan DTF</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #18202c;
-      --muted: #5c6778;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --ok-bg: #bfdbfe;
-      --ok-text: #1e3a8a;
-      --warn-bg: #fef08a;
-      --warn-text: #854d0e;
-      --bad-bg: #fecaca;
-      --bad-text: #dc2626;
-      --border: #cbd5e1;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dfe4ec;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #1a47b8;
+      --primary-hover: #153996;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --radius: 12px;
     }
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+
+    * { box-sizing: border-box; }
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 48px;
+      line-height: 1.45;
+      padding-bottom: 92px;
     }
+
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px;
+      padding: 16px 18px;
       position: sticky;
       top: 0;
-      z-index: 10;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .db-status {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-    }
-    .db-status.online {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .db-status.offline {
-      background: #fef08a;
-      color: #854d0e;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
     header h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
-    .install-btn {
-      background: #ffffff;
-      color: var(--primary);
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      display: none;
-    }
-    .install-btn.show {
+    .storage-pill {
       display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e0e7ff;
     }
-    .pwa-banner {
-      background: #dbeafe;
-      color: #1e3a8a;
-      border: 1px solid #93c5fd;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      margin-bottom: 12px;
-      line-height: 1.45;
+    .storage-pill.connected {
+      background: #dcfce7;
+      color: #166534;
     }
+
     .container {
-      max-width: 920px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 14px;
     }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+
+    /* Bar Atas Waktu & Tanggal Input */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .live-clock {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .date-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-picker-wrap label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 71, 184, 0.12);
+    }
+
+    /* Tab Navigasi */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
       padding: 10px 6px;
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-weight: 600;
       font-size: 0.8rem;
+      border-radius: 10px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -122,52 +141,46 @@
       color: #fff;
       border-color: var(--primary);
     }
-    .panel {
-      display: none;
-    }
-    .panel.active {
-      display: block;
-    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Ringkasan */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     @media (min-width: 600px) {
-      .summary-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
     }
-    .stat-card {
-      background: var(--card);
+    .stat-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .stat-val {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .filter-row {
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .stat-danger { color: var(--danger); }
+    .stat-warn { color: var(--warn); }
+
+    /* Filter Chips */
+    .search-input { width: 100%; margin-bottom: 10px; }
+    .filter-chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
     }
     .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -177,399 +190,318 @@
       color: #fff;
       border-color: var(--primary);
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
+
+    /* Kartu Input Manual per Bahan */
     .item-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
     .item-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .swatch {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 1px solid #64748b;
+      border: 1px solid #cbd5e1;
       flex-shrink: 0;
     }
     .item-name {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1rem;
     }
     .item-cat {
       font-size: 0.76rem;
       color: var(--muted);
-      margin-top: 2px;
     }
     .badge {
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
       padding: 4px 9px;
-      border-radius: 6px;
+      border-radius: 999px;
       white-space: nowrap;
     }
-    .badge.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-    }
-    .badge.warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-    }
-    .badge.bad {
-      background: var(--bad-bg);
-      color: var(--bad-text);
-    }
-    .clock-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .clock-info {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .clock-date-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .clock-date-wrap label {
-      margin: 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .clock-date-wrap input[type="date"] {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-    .global-save-wrap {
-      position: sticky;
-      bottom: 12px;
-      z-index: 9;
-      margin-top: 10px;
-    }
-    .global-save-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
-    }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+
     .manual-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      align-items: end;
     }
     @media (min-width: 560px) {
       .manual-grid {
-        grid-template-columns: 1fr 1fr 0.8fr;
+        grid-template-columns: 1fr 1fr 1fr 0.85fr;
       }
     }
     .manual-field label {
-      font-size: 0.72rem;
+      display: block;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 3px;
+      font-weight: 600;
+      margin-bottom: 4px;
     }
     .manual-field input {
-      padding: 7px 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 7px;
-      border: 1px solid #94a3b8;
       width: 100%;
+      font-weight: 700;
+      font-size: 1rem;
     }
     .selisih-pill {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 35px;
-      background: #fff;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      text-align: center;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.95rem;
     }
-    .form-row-2 {
+
+    /* Tombol Simpan Bawah */
+    .sticky-save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      z-index: 25;
+    }
+    .sticky-save-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Form Tambah Bahan */
+    .form-grid { display: grid; gap: 10px; }
+    .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .form-group {
-      margin-bottom: 12px;
-    }
-    label {
+    .field label {
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
       margin-bottom: 4px;
     }
-    input,
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #94a3b8;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-    }
-    .btn {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-outline {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      margin-top: 8px;
-    }
-    .btn-danger {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      margin-top: 8px;
-    }
-    .stat-month-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .stat-item-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .stat-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .stat-item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 8px;
-    }
+    .field input, .field select { width: 100%; }
+
+    /* Tabel Laporan */
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.84rem;
     }
-    th,
-    td {
-      border: 1px solid #94a3b8;
-      padding: 8px 10px;
+    th, td {
+      padding: 9px 8px;
+      border: 1px solid var(--border);
       text-align: center;
       white-space: nowrap;
     }
-    td.left,
-    th.left {
-      text-align: left;
+    th { background: #1e293b; color: #fff; font-weight: 700; }
+    td.left, th.left { text-align: left; }
+    .cell-danger { background: var(--danger-bg); color: var(--danger); font-weight: 700; }
+    .cell-warn { background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+    .cell-ok { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+
+    /* Statistik Bulan */
+    .stat-month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-    th {
-      background: #dcfce7;
-      color: #111827;
-      font-weight: 700;
+    .usage-row {
+      margin-bottom: 11px;
     }
-    .cell-bad {
-      background: #fecaca;
-      color: #dc2626;
-      font-weight: 800;
+    .usage-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
     }
-    .cell-warn {
-      background: #fef08a;
-      color: #854d0e;
-      font-weight: 800;
+    .usage-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
     }
-    .cell-ok {
-      background: #bfdbfe;
-      color: #1e3a8a;
-      font-weight: 700;
+    .usage-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
     }
-    .search-box {
-      margin-bottom: 10px;
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
     }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <header>
-    <div class="header-row">
-      <div>
-        <h1>Database Bahan DTF</h1>
-        <span id="xampp-status" class="db-status">Memeriksa koneksi...</span>
-      </div>
-      <button id="install-btn" class="install-btn" onclick="installPWA()">Instal App</button>
-    </div>
+    <h1>Database Bahan DTF</h1>
+    <div id="storage-mode" class="storage-pill">Menghubungkan database...</div>
   </header>
 
   <div class="container">
-    <div id="ios-hint" class="pwa-banner" style="display:none;">
-      Di iPhone/iPad (Safari): ketuk ikon <strong>Bagikan</strong> lalu pilih <strong>Tambah ke Layar Utama</strong> untuk memasang aplikasi ini.
-    </div>
-
-    <div class="clock-bar">
-      <div class="clock-info" id="live-clock">Memuat hari &amp; waktu...</div>
-      <div class="clock-date-wrap">
-        <label for="global-date">Tanggal</label>
-        <input type="date" id="global-date" />
+    <!-- Tanggal & Waktu -->
+    <div class="card">
+      <div class="top-bar">
+        <div class="live-clock" id="live-clock">Memuat waktu...</div>
+        <div class="date-picker-wrap">
+          <label for="input-date">Tanggal</label>
+          <input type="date" id="input-date" />
+        </div>
       </div>
     </div>
 
+    <!-- Navigasi Tab -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('stok', this)">Stok DTF</button>
-      <button class="tab-btn" onclick="switchTab('statistik', this)">Statistik Bulan</button>
-      <button class="tab-btn" onclick="switchTab('tambah', this)">+ Bahan</button>
-      <button class="tab-btn" onclick="switchTab('laporan', this)">Tabel &amp; Laporan</button>
+      <button class="tab-btn active" data-tab="stok">Stok DTF</button>
+      <button class="tab-btn" data-tab="statistik">Statistik Bulan</button>
+      <button class="tab-btn" data-tab="tambah">+ Bahan</button>
+      <button class="tab-btn" data-tab="laporan">Tabel &amp; Laporan</button>
     </div>
 
     <!-- PANEL STOK -->
     <div id="panel-stok" class="panel active">
       <div class="summary-grid" id="summary-grid"></div>
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="Cari White, Cyan, Magenta, Yellow, Black, Tepung, Pet Film, Cleaner..." oninput="renderStok()" />
+
+      <input
+        type="text"
+        id="search-input"
+        class="search-input"
+        placeholder="Cari White, Cyan, Magenta, Yellow, Black, Tepung, Pet Film, Cleaner..."
+      />
+
+      <div class="filter-chips" id="filter-chips">
+        <button class="chip active" data-filter="ALL">Semua</button>
+        <button class="chip" data-filter="LOW">Perlu Beli / Menipis</button>
+        <button class="chip" data-filter="Tinta DTF">Tinta DTF</button>
+        <button class="chip" data-filter="Powder">Tepung</button>
+        <button class="chip" data-filter="PET Film">Pet Film</button>
+        <button class="chip" data-filter="Cleaner">Cleaner</button>
       </div>
-      <div class="filter-row" id="filter-row">
-        <button class="chip active" onclick="setFilter('all', this)">Semua</button>
-        <button class="chip" onclick="setFilter('alert', this)">Perlu Beli / Menipis</button>
-        <button class="chip" onclick="setFilter('Tinta DTF', this)">Tinta DTF</button>
-        <button class="chip" onclick="setFilter('Powder', this)">Tepung</button>
-        <button class="chip" onclick="setFilter('PET Film', this)">Pet Film</button>
-        <button class="chip" onclick="setFilter('Cleaner', this)">Cleaner</button>
-      </div>
-      <div id="stok-list"></div>
-      <div class="global-save-wrap"><button type="button" class="global-save-btn" onclick="saveAllStok()">Simpan Semua Stok</button></div>
+
+      <div id="item-list"></div>
     </div>
 
-    <!-- PANEL STATISTIK PERSENTASE PEMAKAIAN PER BULAN -->
+    <!-- PANEL STATISTIK BULAN -->
     <div id="panel-statistik" class="panel">
       <div class="card">
         <div class="stat-month-bar">
           <div>
-            <h3 style="margin:0">Statistik Pemakaian Bahan per Bulan</h3>
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Persentase pemakaian &amp; jumlah bahan habis per bulan</div>
+            <h3 style="margin:0">Statistik Pemakaian Bulanan</h3>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Dihitung dari selisih stok saat menyimpan opname</div>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="month" id="stat-month" onchange="renderStatistik()" style="width:auto; padding:7px 10px; font-weight:700;" />
-          </div>
+          <select id="stat-month-select" onchange="renderStatistik()"></select>
         </div>
+
         <div class="summary-grid" id="stat-summary-grid"></div>
-        <div id="stat-bars-wrap"></div>
+        <div id="stat-breakdown"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">Riwayat Opname &amp; Perubahan (Tanggal &amp; Jam)</h3>
-        <div class="table-wrap" id="trx-history"></div>
+        <h3 style="margin-top:0">Riwayat Opname Bulan Ini</h3>
+        <div class="table-wrap" id="stat-history-wrap"></div>
       </div>
     </div>
 
     <!-- PANEL TAMBAH BAHAN -->
     <div id="panel-tambah" class="panel">
       <div class="card">
-        <h3 style="margin-top:0">Tambah Bahan Baru</h3>
-        <form onsubmit="handleTambahBahan(event)">
-          <div class="form-group">
-            <label>Tanggal</label>
-            <input type="date" id="new-date" required />
-          </div>
-          <div class="form-group">
-            <label>Bahan</label>
-            <input type="text" id="new-name" required placeholder="Contoh: Tinta White / Cyan / Tepung / Pet Film" />
-          </div>
-          <div class="form-group">
-            <label>Kategori</label>
-            <select id="new-cat">
-              <option value="Tinta DTF">Tinta DTF</option>
-              <option value="Powder">Powder</option>
-              <option value="PET Film">PET Film</option>
-              <option value="Cleaner">Cleaner</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>Sistem</label>
-              <input type="number" step="1" min="0" id="new-sys" required value="0" />
+        <h3 style="margin-top:0">Tambah Jenis Bahan DTF Baru</h3>
+        <form id="form-tambah" class="form-grid">
+          <div class="form-row">
+            <div class="field">
+              <label for="new-date">Tanggal</label>
+              <input type="date" id="new-date" required />
             </div>
-            <div class="form-group">
-              <label>Fisik</label>
-              <input type="number" step="1" min="0" id="new-phy" placeholder="Kosongkan jika belum cek" />
+            <div class="field">
+              <label for="new-cat">Kategori</label>
+              <select id="new-cat">
+                <option value="Tinta DTF">Tinta DTF</option>
+                <option value="Powder">Powder</option>
+                <option value="PET Film">PET Film</option>
+                <option value="Cleaner">Cleaner</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
             </div>
           </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>Batas SEGERA BELI</label>
-              <input type="number" step="1" min="0" id="new-urgent" required value="5" />
+
+          <div class="field">
+            <label for="new-name">Nama Bahan</label>
+            <input type="text" id="new-name" placeholder="Contoh: Tinta Fluorescent / Pet Film A3" required />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="new-sys">Stok Sistem</label>
+              <input type="number" id="new-sys" step="1" min="0" value="0" required />
             </div>
-            <div class="form-group">
-              <label>Batas MENIPIS</label>
-              <input type="number" step="1" min="0" id="new-warn" required value="10" />
+            <div class="field">
+              <label for="new-phy">Stok Fisik (opsional)</label>
+              <input type="number" id="new-phy" step="1" min="0" placeholder="Kosongkan jika belum dicek" />
             </div>
           </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="new-urgent">Batas SEGERA BELI (&le;)</label>
+              <input type="number" id="new-urgent" step="1" min="0" value="5" required />
+            </div>
+            <div class="field">
+              <label for="new-warn">Batas MENIPIS (&le;)</label>
+              <input type="number" id="new-warn" step="1" min="0" value="10" required />
+            </div>
+          </div>
+
           <button type="submit" class="btn btn-primary">Simpan Bahan</button>
         </form>
       </div>
@@ -581,226 +513,46 @@
         <div class="stat-month-bar">
           <div>
             <h3 style="margin:0">Tabel Laporan</h3>
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Tanggal • Bahan • Sistem • Spreadsheet • Fisik • Selisih • Peringatan</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <select id="report-date-filter" onchange="renderStockTable()" style="width:auto; padding:7px 10px; font-weight:700; font-size:0.84rem;">
-              <option value="latest">Stok Terkini (Semua)</option>
-            </select>
+            <label for="report-date-filter" style="font-size:0.8rem; color:var(--muted); font-weight:600;">Filter Tanggal:</label>
+            <select id="report-date-filter" onchange="renderTable()"></select>
           </div>
         </div>
-        <div id="report-date-info" style="font-size:0.78rem; color:var(--primary); font-weight:600; margin-bottom:8px;"></div>
         <div class="table-wrap" id="stock-table-wrap"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">Ringkasan &amp; Export File</h3>
-        <div id="report-summary" style="font-size:0.9rem; line-height:1.65;"></div>
-        <button class="btn btn-primary" style="margin-top:12px" onclick="exportCSV()">Export CSV (Sesuai Filter Tanggal)</button>
-        <button class="btn btn-outline" onclick="exportJSON()">Backup Data (JSON)</button>
-        <label style="margin-top:12px">Restore Backup JSON</label>
-        <input type="file" accept=".json" onchange="importJSON(event)" />
-        <button class="btn btn-danger" onclick="resetDemoData()">Reset ke Data Contoh (09/12/2026)</button>
+        <h3 style="margin-top:0">Export &amp; Backup Data</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="exportCSV()">Download CSV (Excel)</button>
+          <button class="btn btn-secondary" onclick="exportJSON()">Backup Data (JSON)</button>
+          <label class="btn btn-secondary" style="display:inline-flex; align-items:center;">
+            Restore Backup JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none" />
+          </label>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Tombol Simpan Semua Input Manual -->
+  <div class="sticky-save-bar" id="sticky-save-bar">
+    <div class="sticky-save-inner">
+      <button class="btn btn-primary" onclick="saveAllManual()">Simpan Semua Stok</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Tersimpan</div>
+
   <script>
-    const STORAGE_KEY = 'db_bahan_dtf_pwa_v1';
-    // Terhubung langsung ke Cloudflare Worker 24 Jam
+    const STORAGE_KEY = 'db_bahan_dtf_v2';
+    // URL Cloudflare Worker 24 Jam (jika kosong akan cek XAMPP ./api.php lalu offline localStorage)
     const CLOUDFLARE_WORKER_URL = 'https://stok-dtf-api-d4bf.arfansetyawann.workers.dev';
-
-    const isLocalXampp =
-      window.location.hostname === 'localhost' ||
-      window.location.hostname === '127.0.0.1';
-
-    const REMOTE_API_URL = CLOUDFLARE_WORKER_URL.trim()
-      ? CLOUDFLARE_WORKER_URL.trim()
-      : (isLocalXampp ? './api.php' : '');
-
-    const REMOTE_LABEL = CLOUDFLARE_WORKER_URL.trim()
-      ? 'Terhubung: Cloudflare 24 Jam'
-      : 'Terhubung: XAMPP MySQL';
-
-    function setXamppStatus(connected, label) {
-      const el = document.getElementById('xampp-status');
-      if (!el) return;
-      el.className = 'db-status ' + (connected ? 'online' : 'offline');
-      el.textContent = label;
-    }
-
-    async function syncToXampp() {
-      if (!REMOTE_API_URL) {
-        setXamppStatus(false, 'Mode Offline (LocalStorage)');
-        return false;
-      }
-      try {
-        const res = await fetch(REMOTE_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(db)
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          setXamppStatus(true, REMOTE_LABEL);
-          return true;
-        }
-        setXamppStatus(false, 'Lokal (Gagal sync server)');
-        return false;
-      } catch (err) {
-        setXamppStatus(false, 'Mode Offline (LocalStorage)');
-        return false;
-      }
-    }
-
-    async function loadFromXampp() {
-      if (!REMOTE_API_URL) {
-        setXamppStatus(false, 'Mode Offline (LocalStorage)');
-        return;
-      }
-      try {
-        const res = await fetch(REMOTE_API_URL, { method: 'GET' });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          setXamppStatus(false, 'Mode Offline (LocalStorage)');
-          return;
-        }
-        if (data.empty) {
-          // Jika database cloud/MySQL masih kosong, kirim data awal otomatis
-          await syncToXampp();
-          return;
-        }
-        db = {
-          items: Array.isArray(data.items)
-            ? data.items.map(i => {
-                const th = getThresholds(i);
-                return {
-                  ...i,
-                  updatedAt: i.updatedAt || todayDate(),
-                  systemStock: Math.round(Number(i.systemStock) || 0),
-                  physicalStock: parseStockVal(i.physicalStock),
-                  urgentAt: th.urgentAt,
-                  warnAt: th.warnAt
-                };
-              })
-            : [],
-          transactions: Array.isArray(data.transactions) ? data.transactions : []
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        setXamppStatus(true, REMOTE_LABEL);
-        renderAll();
-      } catch (err) {
-        setXamppStatus(false, 'Mode Offline (LocalStorage)');
-      }
-    }
-
-    function createIconDataUrl(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#1d4ed8';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, size, size, Math.round(size * 0.2));
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `bold ${Math.round(size * 0.34)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('DTF', size / 2, size * 0.44);
-
-      ctx.fillStyle = '#bfdbfe';
-      ctx.font = `bold ${Math.round(size * 0.14)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText('STOK', size / 2, size * 0.72);
-      return canvas.toDataURL('image/png');
-    }
-
-    function setupPWA() {
-      const icon192 = createIconDataUrl(192);
-      const icon512 = createIconDataUrl(512);
-
-      const appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = icon192;
-      document.head.appendChild(appleLink);
-
-      const manifestObj = {
-        name: 'Database Bahan DTF',
-        short_name: 'Stok DTF',
-        description: 'Pencatatan stok DTF (Tanggal, Bahan, Sistem, Fisik, Selisih & Peringatan)',
-        start_url: './',
-        display: 'standalone',
-        background_color: '#f4f6f9',
-        theme_color: '#1d4ed8',
-        icons: [
-          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = manifestUrl;
-      document.head.appendChild(manifestLink);
-
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-        const swCode = `
-          const CACHE_NAME = 'stok-dtf-pwa-v1';
-          self.addEventListener('install', event => {
-            event.waitUntil(
-              caches.open(CACHE_NAME).then(cache => cache.addAll(['./']).catch(() => {}))
-            );
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', event => {
-            event.waitUntil(
-              caches.keys().then(keys => Promise.all(
-                keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-              ))
-            );
-            self.clients.claim();
-          });
-          self.addEventListener('fetch', event => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
-                return res;
-              }).catch(() => cached))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      }
-
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      if (isIos && !isStandalone) {
-        document.getElementById('ios-hint').style.display = 'block';
-      }
-    }
-
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('install-btn');
-      if (btn) btn.classList.add('show');
-    });
-
-    async function installPWA() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('install-btn').classList.remove('show');
-    }
+    const XAMPP_API_URL = './api.php';
+    let backendMode = 'offline'; // 'cloudflare' | 'xampp' | 'offline'
+    let activeApiUrl = '';
 
     function todayDate() {
       const d = new Date();
@@ -812,62 +564,141 @@
 
     function nowTime() {
       const d = new Date();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const min = String(d.getMinutes()).padStart(2, '0');
-      return `${hh}:${min}`;
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    function formatDateID(dateStr) {
-      if (!dateStr) return '-';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    function updateStorageBadge(mode) {
+      backendMode = mode;
+      const el = document.getElementById('storage-mode');
+      if (!el) return;
+      if (mode === 'cloudflare') {
+        el.textContent = 'Terhubung: Cloudflare 24 Jam';
+        el.classList.add('connected');
+      } else if (mode === 'xampp') {
+        el.textContent = 'Terhubung: XAMPP MySQL';
+        el.classList.add('connected');
+      } else {
+        el.textContent = 'Mode Offline (LocalStorage)';
+        el.classList.remove('connected');
+      }
+    }
+
+    async function tryConnectApi(url, modeName) {
+      if (!url) return false;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return false;
+
+        const data = await res.json();
+        if (!data || !data.ok) return false;
+
+        activeApiUrl = url;
+        updateStorageBadge(modeName);
+
+        if (data.empty) {
+          // Database cloud/server masih kosong -> unggah data lokal saat ini sebagai isi awal
+          await syncToBackend();
+          return true;
+        }
+
+        db = {
+          items: Array.isArray(data.items)
+            ? data.items.map(i => {
+                const th = getThresholds(i);
+                return {
+                  ...i,
+                  updatedAt: i.updatedAt || todayDate(),
+                  systemStock: Math.round(Number(i.systemStock) || 0),
+                  spreadsheetStock: parseStockVal(i.spreadsheetStock),
+                  physicalStock: parseStockVal(i.physicalStock),
+                  urgentAt: th.urgentAt,
+                  warnAt: th.warnAt
+                };
+              })
+            : [],
+          transactions: Array.isArray(data.transactions) ? data.transactions : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function initStorageSync() {
+      // 1. Prioritaskan Cloudflare Worker (online 24 jam dari HP & PC)
+      if (CLOUDFLARE_WORKER_URL && await tryConnectApi(CLOUDFLARE_WORKER_URL, 'cloudflare')) {
+        renderAll();
+        return;
+      }
+      // 2. Jika bukan web/http, masuk mode offline
+      if (!window.location.protocol.startsWith('http')) {
+        updateStorageBadge('offline');
+        return;
+      }
+      // 3. Cek XAMPP MySQL lokal
+      if (await tryConnectApi(XAMPP_API_URL, 'xampp')) {
+        renderAll();
+        return;
+      }
+      updateStorageBadge('offline');
+    }
+
+    async function syncToBackend() {
+      if (backendMode === 'offline' || !activeApiUrl) return;
+      try {
+        const res = await fetch(activeApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        const out = await res.json();
+        if (!res.ok || !out.ok) {
+          updateStorageBadge('offline');
+        }
+      } catch (e) {
+        updateStorageBadge('offline');
+      }
+    }
+
+    // Batas peringatan sesuai standar bahan DTF
+    function getThresholds(item) {
+      const name = (item.name || '').toLowerCase();
+      if (name === 'white') return { urgentAt: 200, warnAt: 250 };
+      if (['cyan', 'magenta', 'yellow', 'black'].includes(name)) return { urgentAt: 5, warnAt: 10 };
+      if (name === 'tepung') return { urgentAt: 5, warnAt: 10 };
+      if (name === 'pet film') return { urgentAt: 10, warnAt: 12 };
+      if (name === 'cleaner') return { urgentAt: 2, warnAt: 5 };
+      return {
+        urgentAt: Number(item.urgentAt) || 5,
+        warnAt: Number(item.warnAt) || 10
+      };
     }
 
     const DEFAULT_DATA = {
       items: [
-        { id: '1', updatedAt: '2026-12-09', name: 'White', category: 'Tinta DTF', color: '#ffffff', textColor: '#111827', systemStock: 603, physicalStock: 580, urgentAt: 200, warnAt: 250 },
-        { id: '2', updatedAt: '2026-12-09', name: 'Cyan', category: 'Tinta DTF', color: '#00ffff', textColor: '#111827', systemStock: 39, physicalStock: 37, urgentAt: 5, warnAt: 10 },
-        { id: '3', updatedAt: '2026-12-09', name: 'Magenta', category: 'Tinta DTF', color: '#ff00ff', textColor: '#111827', systemStock: 42, physicalStock: 38, urgentAt: 5, warnAt: 10 },
-        { id: '4', updatedAt: '2026-12-09', name: 'Yellow', category: 'Tinta DTF', color: '#ffff00', textColor: '#111827', systemStock: 33, physicalStock: 33, urgentAt: 5, warnAt: 10 },
-        { id: '5', updatedAt: '2026-12-09', name: 'Black', category: 'Tinta DTF', color: '#525252', textColor: '#ffffff', systemStock: 34, physicalStock: 35, urgentAt: 5, warnAt: 10 },
-        { id: '6', updatedAt: '2026-12-09', name: 'Tepung', category: 'Powder', color: '#ffffff', textColor: '#111827', systemStock: 380, physicalStock: 420, urgentAt: 5, warnAt: 10 },
-        { id: '7', updatedAt: '2026-12-09', name: 'Pet Film', category: 'PET Film', color: '#f4a261', textColor: '#111827', systemStock: 105, physicalStock: 104, urgentAt: 10, warnAt: 12 },
-        { id: '8', updatedAt: '2026-12-09', name: 'Cleaner', category: 'Cleaner', color: '#ffffff', textColor: '#111827', systemStock: 6, physicalStock: null, urgentAt: 2, warnAt: 5 }
+        { id: '1', updatedAt: '2026-12-09', name: 'White', category: 'Tinta DTF', color: '#ffffff', textColor: '#111827', systemStock: 603, spreadsheetStock: 0, physicalStock: 580, urgentAt: 200, warnAt: 250 },
+        { id: '2', updatedAt: '2026-12-09', name: 'Cyan', category: 'Tinta DTF', color: '#00ffff', textColor: '#111827', systemStock: 39, spreadsheetStock: 0, physicalStock: 37, urgentAt: 5, warnAt: 10 },
+        { id: '3', updatedAt: '2026-12-09', name: 'Magenta', category: 'Tinta DTF', color: '#ff00ff', textColor: '#111827', systemStock: 42, spreadsheetStock: 0, physicalStock: 38, urgentAt: 5, warnAt: 10 },
+        { id: '4', updatedAt: '2026-12-09', name: 'Yellow', category: 'Tinta DTF', color: '#ffff00', textColor: '#111827', systemStock: 33, spreadsheetStock: 0, physicalStock: 33, urgentAt: 5, warnAt: 10 },
+        { id: '5', updatedAt: '2026-12-09', name: 'Black', category: 'Tinta DTF', color: '#525252', textColor: '#ffffff', systemStock: 34, spreadsheetStock: 0, physicalStock: 35, urgentAt: 5, warnAt: 10 },
+        { id: '6', updatedAt: '2026-12-09', name: 'Tepung', category: 'Powder', color: '#ffffff', textColor: '#111827', systemStock: 380, spreadsheetStock: 0, physicalStock: 420, urgentAt: 5, warnAt: 10 },
+        { id: '7', updatedAt: '2026-12-09', name: 'Pet Film', category: 'PET Film', color: '#f4a261', textColor: '#111827', systemStock: 105, spreadsheetStock: 0, physicalStock: 104, urgentAt: 10, warnAt: 12 },
+        { id: '8', updatedAt: '2026-12-09', name: 'Cleaner', category: 'Cleaner', color: '#ffffff', textColor: '#111827', systemStock: 6, spreadsheetStock: 0, physicalStock: null, urgentAt: 2, warnAt: 5 }
       ],
       transactions: []
     };
 
-    let db = loadData();
-    let currentFilter = 'all';
-
     function parseStockVal(val) {
-      if (val === null || val === undefined || val === '') return null;
-      const n = Number(val);
-      return Number.isNaN(n) ? null : Math.round(n);
+      if (val === '' || val === null || val === undefined) return null;
+      const num = parseInt(val, 10);
+      return isNaN(num) ? null : num;
     }
 
-    function getThresholds(item) {
-      const lower = (item.name || '').toLowerCase();
-      if (lower.includes('white') || lower.includes('putih')) {
-        return { urgentAt: 200, warnAt: 250 };
-      }
-      if (lower.includes('cyan') || lower.includes('magenta') || lower.includes('yellow') || lower.includes('black')) {
-        return { urgentAt: 5, warnAt: 10 };
-      }
-      if (lower.includes('tepung') || lower.includes('powder')) {
-        return { urgentAt: 5, warnAt: 10 };
-      }
-      if (lower.includes('pet') || lower.includes('film')) {
-        return { urgentAt: 10, warnAt: 12 };
-      }
-      return {
-        urgentAt: Number.isFinite(Number(item.urgentAt)) ? Number(item.urgentAt) : 5,
-        warnAt: Number.isFinite(Number(item.warnAt)) ? Number(item.warnAt) : 10
-      };
-    }
-
-    function loadData() {
+    function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
@@ -880,6 +711,7 @@
                   ...i,
                   updatedAt: i.updatedAt || todayDate(),
                   systemStock: Math.round(Number(i.systemStock) || 0),
+                  spreadsheetStock: parseStockVal(i.spreadsheetStock),
                   physicalStock: parseStockVal(i.physicalStock),
                   urgentAt: th.urgentAt,
                   warnAt: th.warnAt
@@ -893,40 +725,47 @@
       }
     }
 
-    function saveData() {
+    let db = loadDB();
+    let activeFilter = 'ALL';
+    let searchQuery = '';
+
+    function saveDB() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      renderAll();
-      syncToXampp();
+      syncToBackend();
     }
 
-    function initDefaultDates() {
-      const t = todayDate();
-      const newDateEl = document.getElementById('new-date');
-      if (newDateEl && !newDateEl.value) newDateEl.value = t;
-      const gDate = document.getElementById('global-date');
-      if (gDate && !gDate.value) gDate.value = t;
-      const statMonthEl = document.getElementById('stat-month');
-      if (statMonthEl && !statMonthEl.value) statMonthEl.value = t.slice(0, 7);
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('panel-' + tab).classList.add('active');
-      renderAll();
+    function formatDateID(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function setFilter(filterVal, btn) {
-      currentFilter = filterVal;
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      renderStok();
+    // Jam Real-Time
+    function updateLiveClock() {
+      const now = new Date();
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][now.getDay()];
+      const tgl = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const jam = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      document.getElementById('live-clock').textContent = `${hari}, ${tgl} • ${jam}`;
     }
 
+    // Selisih = (Spreadsheet + Fisik) - Sistem
     function getDiff(item) {
-      if (item.physicalStock === null || item.physicalStock === undefined) return null;
-      return Math.round(item.physicalStock - item.systemStock);
+      const hasSpr = item.spreadsheetStock !== null && item.spreadsheetStock !== undefined;
+      const hasPhy = item.physicalStock !== null && item.physicalStock !== undefined;
+      if (!hasSpr && !hasPhy) return null;
+      const spr = hasSpr ? item.spreadsheetStock : 0;
+      const phy = hasPhy ? item.physicalStock : 0;
+      return Math.round((spr + phy) - item.systemStock);
     }
 
     function formatDiff(diff) {
@@ -936,49 +775,62 @@
     }
 
     function getPeringatan(item) {
+      const hasSpr = item.spreadsheetStock !== null && item.spreadsheetStock !== undefined;
       const hasPhy = item.physicalStock !== null && item.physicalStock !== undefined;
-      const checkQty = hasPhy ? item.physicalStock : item.systemStock;
+      const checkQty = (hasSpr || hasPhy)
+        ? ((hasSpr ? item.spreadsheetStock : 0) + (hasPhy ? item.physicalStock : 0))
+        : item.systemStock;
       const th = getThresholds(item);
-
       if (checkQty <= th.urgentAt) {
-        return { cls: 'bad', cellCls: 'cell-bad', text: 'SEGERA BELI' };
+        return { text: 'SEGERA BELI', cls: 'badge-danger', cellCls: 'cell-danger', level: 2 };
       }
       if (checkQty <= th.warnAt) {
-        return { cls: 'warn', cellCls: 'cell-warn', text: 'MENIPIS' };
+        return { text: 'MENIPIS', cls: 'badge-warn', cellCls: 'cell-warn', level: 1 };
       }
-      return { cls: 'ok', cellCls: 'cell-ok', text: 'AMAN' };
+      return { text: 'AMAN', cls: 'badge-ok', cellCls: 'cell-ok', level: 0 };
     }
 
     function renderSummary() {
       const totalItems = db.items.length;
-      const urgentCount = db.items.filter(i => getPeringatan(i).text === 'SEGERA BELI').length;
-      const warnCount = db.items.filter(i => getPeringatan(i).text === 'MENIPIS').length;
-      const totalSys = db.items.reduce((a, i) => a + i.systemStock, 0);
+      const urgentCount = db.items.filter(i => getPeringatan(i).level === 2).length;
+      const warnCount = db.items.filter(i => getPeringatan(i).level === 1).length;
+      const totalSys = db.items.reduce((acc, i) => acc + i.systemStock, 0);
 
       document.getElementById('summary-grid').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Jenis Bahan</div><div class="stat-val">${totalItems} Item</div></div>
-        <div class="stat-card"><div class="stat-label">SEGERA BELI</div><div class="stat-val" style="color:#dc2626;">${urgentCount}</div></div>
-        <div class="stat-card"><div class="stat-label">MENIPIS</div><div class="stat-val" style="color:#854d0e;">${warnCount}</div></div>
-        <div class="stat-card"><div class="stat-label">Total Sistem</div><div class="stat-val">${totalSys}</div></div>
+        <div class="stat-box">
+          <div class="stat-label">Jenis Bahan</div>
+          <div class="stat-value">${totalItems} Item</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">SEGERA BELI</div>
+          <div class="stat-value stat-danger">${urgentCount}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">MENIPIS</div>
+          <div class="stat-value stat-warn">${warnCount}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Stok Sistem</div>
+          <div class="stat-value">${totalSys}</div>
+        </div>
       `;
     }
 
-    function renderStok() {
-      const q = (document.getElementById('search-input').value || '').toLowerCase();
-      const filtered = db.items.filter(i => {
-        const matchQuery = i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
-        if (!matchQuery) return false;
-        if (currentFilter === 'all') return true;
-        if (currentFilter === 'alert') {
-          const w = getPeringatan(i).text;
-          return w === 'SEGERA BELI' || w === 'MENIPIS';
-        }
-        return i.category === currentFilter;
+    function renderList() {
+      const el = document.getElementById('item-list');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = db.items.filter(item => {
+        const warn = getPeringatan(item);
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        if (!matchSearch) return false;
+        if (activeFilter === 'ALL') return true;
+        if (activeFilter === 'LOW') return warn.level >= 1;
+        return item.category === activeFilter;
       });
 
-      const el = document.getElementById('stok-list');
       if (!filtered.length) {
-        el.innerHTML = '<div class="card">Tidak ada bahan yang cocok dengan filter.</div>';
+        el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">Tidak ada bahan yang cocok.</div>`;
         return;
       }
 
@@ -988,6 +840,7 @@
           const warn = getPeringatan(item);
           const th = getThresholds(item);
           const diffText = formatDiff(diff);
+          const sprInputVal = item.spreadsheetStock === null || item.spreadsheetStock === undefined ? '' : item.spreadsheetStock;
           const phyInputVal = item.physicalStock === null || item.physicalStock === undefined ? '' : item.physicalStock;
           const swatchHtml = item.color ? `<span class="swatch" style="background:${item.color}"></span>` : '';
 
@@ -1010,6 +863,10 @@
                   <input type="number" step="1" min="0" id="sys-${item.id}" value="${item.systemStock}" oninput="previewCardDiff('${item.id}')" />
                 </div>
                 <div class="manual-field">
+                  <label>Spreadsheet</label>
+                  <input type="number" step="1" min="0" id="spr-${item.id}" value="${sprInputVal}" placeholder="0" oninput="previewCardDiff('${item.id}')" />
+                </div>
+                <div class="manual-field">
                   <label>Fisik</label>
                   <input type="number" step="1" min="0" id="phy-${item.id}" value="${phyInputVal}" placeholder="-" oninput="previewCardDiff('${item.id}')" />
                 </div>
@@ -1026,163 +883,127 @@
 
     function previewCardDiff(id) {
       const sysEl = document.getElementById(`sys-${id}`);
+      const sprEl = document.getElementById(`spr-${id}`);
       const phyEl = document.getElementById(`phy-${id}`);
       const diffEl = document.getElementById(`diff-${id}`);
       if (!sysEl || !phyEl || !diffEl) return;
       const sys = parseInt(sysEl.value, 10) || 0;
+      const spr = sprEl ? parseStockVal(sprEl.value) : null;
       const phy = parseStockVal(phyEl.value);
-      diffEl.textContent = phy === null ? '-' : formatDiff(phy - sys);
+      if (spr === null && phy === null) {
+        diffEl.textContent = '-';
+      } else {
+        diffEl.textContent = formatDiff(((spr || 0) + (phy || 0)) - sys);
+      }
     }
 
-    function formatMonthLabel(ym) {
-      if (!ym || !ym.includes('-')) return ym || '-';
-      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    // Statistik Bulan
+    function getMonthLabel(ym) {
       const [y, m] = ym.split('-');
+      const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       const idx = parseInt(m, 10) - 1;
-      return `${bulan[idx] || m} ${y}`;
+      return `${names[idx] || m} ${y}`;
+    }
+
+    function populateMonthOptions() {
+      const select = document.getElementById('stat-month-select');
+      const currentMonth = todayDate().slice(0, 7);
+      const monthsSet = new Set([currentMonth]);
+      db.items.forEach(i => {
+        if (i.updatedAt) monthsSet.add(i.updatedAt.slice(0, 7));
+      });
+      db.transactions.forEach(t => {
+        if (t.date) monthsSet.add(t.date.slice(0, 7));
+      });
+
+      const prevSelected = select.value || currentMonth;
+      const sorted = Array.from(monthsSet).sort().reverse();
+      select.innerHTML = sorted.map(ym => `<option value="${ym}">${getMonthLabel(ym)}</option>`).join('');
+      select.value = monthsSet.has(prevSelected) ? prevSelected : sorted[0];
     }
 
     function renderStatistik() {
-      const monthInput = document.getElementById('stat-month');
-      const selectedMonth = (monthInput && monthInput.value) || todayDate().slice(0, 7);
+      populateMonthOptions();
+      const ym = document.getElementById('stat-month-select').value;
+      const monthTrx = db.transactions.filter(t => (t.date || '').startsWith(ym));
 
-      const usedMap = {};
-      const restockMap = {};
-      db.items.forEach(i => {
-        usedMap[i.name] = 0;
-        restockMap[i.name] = 0;
+      let totalUsed = 0;
+      let totalIn = 0;
+      const usageMap = {};
+
+      monthTrx.forEach(t => {
+        const used = Number(t.usedQty) || 0;
+        const added = Number(t.inQty) || 0;
+        totalUsed += used;
+        totalIn += added;
+        if (!usageMap[t.name]) usageMap[t.name] = { used: 0, added: 0 };
+        usageMap[t.name].used += used;
+        usageMap[t.name].added += added;
       });
 
-      const chronological = [...db.transactions].reverse();
-      const lastKnownStock = {};
+      const activeDays = new Set(monthTrx.map(t => t.date)).size;
 
-      chronological.forEach(t => {
-        const name = t.name;
-        const currVal = t.physicalStock !== null && t.physicalStock !== undefined ? t.physicalStock : t.systemStock;
-        const trxMonth = (t.date || '').slice(0, 7);
+      document.getElementById('stat-summary-grid').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Total Terpakai</div>
+          <div class="stat-value stat-danger">${totalUsed}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Restock</div>
+          <div class="stat-value">${totalIn}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Jumlah Opname</div>
+          <div class="stat-value">${monthTrx.length}x</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Hari Aktif</div>
+          <div class="stat-value">${activeDays} Hari</div>
+        </div>
+      `;
 
-        let usedQty = 0;
-        let inQty = 0;
+      const breakdownEl = document.getElementById('stat-breakdown');
+      const itemsWithData = db.items.map(i => ({
+        name: i.name,
+        color: i.color,
+        used: usageMap[i.name]?.used || 0,
+        added: usageMap[i.name]?.added || 0
+      }));
+      const maxUsed = Math.max(...itemsWithData.map(x => x.used), 1);
 
-        if (typeof t.usedQty === 'number' || typeof t.inQty === 'number') {
-          usedQty = Number(t.usedQty) || 0;
-          inQty = Number(t.inQty) || 0;
-        } else if (lastKnownStock[name] !== undefined) {
-          const delta = currVal - lastKnownStock[name];
-          if (delta < 0) usedQty = Math.abs(delta);
-          if (delta > 0) inQty = delta;
-        }
-
-        lastKnownStock[name] = currVal;
-
-        if (trxMonth === selectedMonth) {
-          usedMap[name] = (usedMap[name] || 0) + usedQty;
-          restockMap[name] = (restockMap[name] || 0) + inQty;
-        }
-      });
-
-      let totalUsedAll = 0;
-      let totalRestockAll = 0;
-      let activeUsedItems = 0;
-      let topItem = { name: '-', used: 0 };
-
-      const statsList = db.items.map(item => {
-        const used = usedMap[item.name] || 0;
-        const restock = restockMap[item.name] || 0;
-        const currentStock = item.physicalStock !== null && item.physicalStock !== undefined ? item.physicalStock : item.systemStock;
-        const totalPool = currentStock + used;
-        const pctDepleted = totalPool > 0 ? Math.round((used / totalPool) * 100) : 0;
-
-        totalUsedAll += used;
-        totalRestockAll += restock;
-        if (used > 0) activeUsedItems++;
-        if (used > topItem.used) topItem = { name: item.name, used };
-
-        return {
-          item,
-          used,
-          restock,
-          currentStock,
-          pctDepleted
-        };
-      });
-
-      const sumGrid = document.getElementById('stat-summary-grid');
-      if (sumGrid) {
-        sumGrid.innerHTML = `
-          <div class="stat-card"><div class="stat-label">Total Habis (${formatMonthLabel(selectedMonth)})</div><div class="stat-val" style="color:#dc2626;">${totalUsedAll}</div></div>
-          <div class="stat-card"><div class="stat-label">Total Restok Masuk</div><div class="stat-val" style="color:#1e3a8a;">${totalRestockAll}</div></div>
-          <div class="stat-card"><div class="stat-label">Bahan Terpakai</div><div class="stat-val">${activeUsedItems} / ${db.items.length}</div></div>
-          <div class="stat-card"><div class="stat-label">Paling Banyak Habis</div><div class="stat-val" style="font-size:0.95rem;">${topItem.used > 0 ? `${topItem.name} (${topItem.used})` : '-'}</div></div>
-        `;
-      }
-
-      const barsWrap = document.getElementById('stat-bars-wrap');
-      if (!barsWrap) return;
-
-      if (!db.items.length) {
-        barsWrap.innerHTML = '<p style="font-size:0.85rem;color:var(--muted);">Belum ada data bahan.</p>';
-        return;
-      }
-
-      barsWrap.innerHTML = statsList
-        .map(({ item, used, restock, currentStock, pctDepleted }) => {
-          const sharePct = totalUsedAll > 0 ? Math.round((used / totalUsedAll) * 100) : 0;
-          const barColor = pctDepleted >= 70 ? '#dc2626' : pctDepleted >= 35 ? '#d97706' : '#1d4ed8';
-          const swatchHtml = item.color ? `<span class="swatch" style="background:${item.color}"></span>` : '';
-
+      breakdownEl.innerHTML = itemsWithData
+        .map(row => {
+          const pct = Math.round((row.used / maxUsed) * 100);
           return `
-            <div class="stat-item-card">
-              <div class="stat-item-head">
-                <div class="item-title-wrap">
-                  ${swatchHtml}
-                  <div>
-                    <div class="item-name">${item.name}</div>
-                    <div class="item-cat">${item.category} • Sisa stok: <strong>${currentStock}</strong></div>
-                  </div>
-                </div>
-                <div style="text-align:right;">
-                  <div style="font-weight:800; font-size:0.95rem; color:${barColor};">Habis: ${used} (${pctDepleted}%)</div>
-                  <div style="font-size:0.74rem; color:var(--muted);">Porsi pemakaian: ${sharePct}%</div>
-                </div>
+            <div class="usage-row">
+              <div class="usage-row-head">
+                <span>${row.name}</span>
+                <span>Terpakai: <strong>${row.used}</strong> • Masuk: <strong>${row.added}</strong></span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${Math.min(100, pctDepleted)}%; background:${barColor};"></div>
-              </div>
-              <div class="stat-item-meta">
-                <span>Masuk bulan ini: <strong>+${restock}</strong></span>
-                <span>Terpakai dari stok tersedia: <strong>${pctDepleted}%</strong></span>
+              <div class="usage-bar-bg">
+                <div class="usage-bar-fill" style="width:${pct}%"></div>
               </div>
             </div>
           `;
         })
         .join('');
-    }
 
-    function renderHistory() {
-      const el = document.getElementById('trx-history');
-      if (!el) return;
-      if (!db.transactions.length) {
-        el.innerHTML = '<p style="font-size:.85rem;color:#5c6778;">Belum ada riwayat perubahan.</p>';
+      const histEl = document.getElementById('stat-history-wrap');
+      if (!monthTrx.length) {
+        histEl.innerHTML = `<div style="color:var(--muted); font-size:0.85rem; padding:8px 0;">Belum ada riwayat perubahan stok pada ${getMonthLabel(ym)}. Ubah angka di tab Stok DTF lalu tekan <strong>Simpan Semua Stok</strong> untuk mencatat pemakaian.</div>`;
         return;
       }
-      const rows = db.transactions
-        .slice(0, 30)
+
+      const rows = monthTrx
         .map(t => {
-          let timeStr = t.time || '';
-          if (!timeStr && t.id) {
-            const rawMs = Number(String(t.id).split('-')[0]);
-            if (Number.isFinite(rawMs) && rawMs > 1000000000000) {
-              const dt = new Date(rawMs);
-              timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-            }
-          }
+          const timeStr = t.time ? t.time : '';
           const dateTimeLabel = timeStr ? `${formatDateID(t.date)} • ${timeStr}` : formatDateID(t.date);
           return `
             <tr>
               <td>${dateTimeLabel}</td>
               <td class="left"><strong>${t.name}</strong></td>
               <td>${t.systemStock}</td>
+              <td>${t.spreadsheetStock === null || t.spreadsheetStock === undefined ? '' : t.spreadsheetStock}</td>
               <td>${t.physicalStock === null ? '' : t.physicalStock}</td>
               <td>${formatDiff(t.diff)}</td>
               <td class="${t.cellCls || ''}">${t.warning}</td>
@@ -1191,13 +1012,14 @@
         })
         .join('');
 
-      el.innerHTML = `
+      histEl.innerHTML = `
         <table>
           <thead>
             <tr>
               <th>Tanggal &amp; Jam</th>
               <th class="left">Bahan</th>
               <th>Sistem</th>
+              <th>Spreadsheet</th>
               <th>Fisik</th>
               <th>Selisih</th>
               <th>Peringatan</th>
@@ -1208,32 +1030,29 @@
       `;
     }
 
-    function populateReportDateFilter() {
-      const sel = document.getElementById('report-date-filter');
-      if (!sel) return;
-      const prevVal = sel.value || 'latest';
-
-      const dateSet = new Set();
-      db.items.forEach(i => { if (i.updatedAt) dateSet.add(i.updatedAt); });
-      db.transactions.forEach(t => { if (t.date) dateSet.add(t.date); });
-
-      const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
-      let opts = `<option value="latest">Stok Terkini (Semua Bahan)</option>`;
-      sortedDates.forEach(d => {
-        opts += `<option value="${d}">Riwayat Tanggal: ${formatDateID(d)}</option>`;
+    function populateReportDateOptions() {
+      const select = document.getElementById('report-date-filter');
+      if (!select) return;
+      const datesSet = new Set();
+      db.items.forEach(i => {
+        if (i.updatedAt) datesSet.add(i.updatedAt);
       });
-      sel.innerHTML = opts;
+      db.transactions.forEach(t => {
+        if (t.date) datesSet.add(t.date);
+      });
 
-      if (prevVal === 'latest' || sortedDates.includes(prevVal)) {
-        sel.value = prevVal;
-      } else {
-        sel.value = 'latest';
-      }
+      const prevVal = select.value || 'latest';
+      const sortedDates = Array.from(datesSet).sort().reverse();
+      select.innerHTML =
+        `<option value="latest">Semua Terbaru</option>` +
+        sortedDates.map(d => `<option value="${d}">${formatDateID(d)}</option>`).join('');
+
+      select.value = prevVal === 'latest' || datesSet.has(prevVal) ? prevVal : 'latest';
     }
 
     function getReportRowsData() {
-      const sel = document.getElementById('report-date-filter');
-      const filterDate = sel ? sel.value : 'latest';
+      const select = document.getElementById('report-date-filter');
+      const filterDate = select ? select.value : 'latest';
 
       if (!filterDate || filterDate === 'latest') {
         return {
@@ -1247,6 +1066,7 @@
               color: i.color,
               textColor: i.textColor,
               systemStock: i.systemStock,
+              spreadsheetStock: i.spreadsheetStock,
               physicalStock: i.physicalStock,
               diff: getDiff(i),
               warning: warn.text,
@@ -1266,6 +1086,7 @@
             color: item.color,
             textColor: item.textColor,
             systemStock: upToDateTrx.systemStock,
+            spreadsheetStock: upToDateTrx.spreadsheetStock,
             physicalStock: upToDateTrx.physicalStock,
             diff: upToDateTrx.diff,
             warning: upToDateTrx.warning,
@@ -1279,6 +1100,7 @@
             color: item.color,
             textColor: item.textColor,
             systemStock: item.systemStock,
+            spreadsheetStock: item.spreadsheetStock,
             physicalStock: item.physicalStock,
             diff: getDiff(item),
             warning: warn.text,
@@ -1287,27 +1109,16 @@
         }
       });
 
-      return {
-        mode: 'history',
-        filterDate,
-        rows
-      };
+      return { mode: 'date', filterDate, rows };
     }
 
-    function renderStockTable() {
-      populateReportDateFilter();
-      const { mode, filterDate, rows: reportRows } = getReportRowsData();
-      const infoEl = document.getElementById('report-date-info');
-      if (infoEl) {
-        infoEl.textContent = mode === 'latest'
-          ? 'Menampilkan posisi stok terakhir dari seluruh bahan.'
-          : `Menampilkan posisi stok terakhir tercatat hingga tanggal ${formatDateID(filterDate)}.`;
-      }
+    function renderTable() {
+      populateReportDateOptions();
+      const { rows: reportRows } = getReportRowsData();
 
       if (!reportRows.length) {
         document.getElementById('stock-table-wrap').innerHTML =
-          '<p style="font-size:.85rem;color:#5c6778;">Belum ada catatan laporan pada atau sebelum tanggal tersebut.</p>';
-        renderReport();
+          `<div style="color:var(--muted); font-size:0.85rem; padding:10px 0;">Tidak ada data stok pada tanggal yang dipilih.</div>`;
         return;
       }
 
@@ -1319,6 +1130,7 @@
               <td>${formatDateID(i.date)}</td>
               <td class="left" ${bgStyle}>${i.name}</td>
               <td>${i.systemStock}</td>
+              <td>${i.spreadsheetStock === null || i.spreadsheetStock === undefined ? '' : i.spreadsheetStock}</td>
               <td>${i.physicalStock === null ? '' : i.physicalStock}</td>
               <td>${formatDiff(i.diff)}</td>
               <td class="${i.cellCls || ''}">${i.warning}</td>
@@ -1334,6 +1146,7 @@
               <th>Tanggal</th>
               <th class="left">Bahan</th>
               <th>Sistem</th>
+              <th>Spreadsheet</th>
               <th>Fisik</th>
               <th>Selisih</th>
               <th>Peringatan</th>
@@ -1342,7 +1155,84 @@
           <tbody>${rows}</tbody>
         </table>
       `;
-      renderReport();
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderList();
+      renderTable();
+      renderStatistik();
+    }
+
+    // Simpan semua input manual sekaligus & catat ke riwayat bulanan
+    function saveAllManual() {
+      const dateVal = document.getElementById('input-date').value || todayDate();
+      let changedCount = 0;
+
+      for (const item of db.items) {
+        const sysEl = document.getElementById(`sys-${item.id}`);
+        const sprEl = document.getElementById(`spr-${item.id}`);
+        const phyEl = document.getElementById(`phy-${item.id}`);
+        if (!sysEl || !phyEl) continue;
+
+        const sysVal = parseInt(sysEl.value, 10);
+        const sprVal = sprEl ? parseStockVal(sprEl.value) : null;
+        const phyVal = parseStockVal(phyEl.value);
+        if (isNaN(sysVal) || sysVal < 0) {
+          alert(`Stok sistem untuk ${item.name} harus angka 0 atau lebih.`);
+          return;
+        }
+        if (sprVal !== null && sprVal < 0) {
+          alert(`Stok spreadsheet untuk ${item.name} tidak boleh kurang dari 0.`);
+          return;
+        }
+        if (phyVal !== null && phyVal < 0) {
+          alert(`Stok fisik untuk ${item.name} tidak boleh kurang dari 0.`);
+          return;
+        }
+
+        const prevSys = item.systemStock;
+        const prevSpr = item.spreadsheetStock ?? null;
+        const prevPhy = item.physicalStock;
+        const prevEffective = prevPhy !== null && prevPhy !== undefined ? prevPhy : prevSys;
+
+        item.updatedAt = dateVal;
+        item.systemStock = Math.round(sysVal);
+        item.spreadsheetStock = sprVal;
+        item.physicalStock = phyVal;
+
+        const newEffective = phyVal !== null && phyVal !== undefined ? phyVal : item.systemStock;
+        const diffEffective = newEffective - prevEffective;
+        const usedQty = diffEffective < 0 ? Math.abs(diffEffective) : 0;
+        const inQty = diffEffective > 0 ? diffEffective : 0;
+
+        if (prevSys !== item.systemStock || prevSpr !== item.spreadsheetStock || prevPhy !== item.physicalStock) {
+          const warn = getPeringatan(item);
+          db.transactions.unshift({
+            id: String(Date.now()) + '-' + item.id,
+            date: dateVal,
+            time: nowTime(),
+            name: item.name,
+            systemStock: item.systemStock,
+            spreadsheetStock: item.spreadsheetStock,
+            physicalStock: item.physicalStock,
+            diff: getDiff(item),
+            usedQty,
+            inQty,
+            warning: warn.text,
+            cellCls: warn.cellCls
+          });
+          changedCount++;
+        }
+      }
+
+      if (db.transactions.length > 500) {
+        db.transactions = db.transactions.slice(0, 500);
+      }
+
+      saveDB();
+      renderAll();
+      showToast(changedCount > 0 ? `${changedCount} perubahan stok disimpan` : 'Stok berhasil disimpan');
     }
 
     function handleTambahBahan(e) {
@@ -1363,48 +1253,56 @@
         color: '#ffffff',
         textColor: '#111827',
         systemStock,
+        spreadsheetStock: 0,
         physicalStock,
         urgentAt,
         warnAt
       });
 
+      saveDB();
       e.target.reset();
-      initDefaultDates();
-      saveData();
-      alert('Bahan berhasil ditambahkan.');
-    }
-
-    function renderReport() {
-      const { rows } = getReportRowsData();
-      const urgentList = rows.filter(i => i.warning === 'SEGERA BELI').map(i => i.name);
-      const warnList = rows.filter(i => i.warning === 'MENIPIS').map(i => i.name);
-
-      document.getElementById('report-summary').innerHTML = `
-        <span style="color:#dc2626;font-weight:700;">SEGERA BELI (${urgentList.length}):</span> ${urgentList.length ? urgentList.join(', ') : '-'}<br/>
-        <span style="color:#854d0e;font-weight:700;">MENIPIS (${warnList.length}):</span> ${warnList.length ? warnList.join(', ') : '-'}
-      `;
+      document.getElementById('new-date').value = todayDate();
+      document.getElementById('new-sys').value = 0;
+      document.getElementById('new-urgent').value = 5;
+      document.getElementById('new-warn').value = 10;
+      switchTab('stok');
+      renderAll();
+      showToast(`${name} ditambahkan`);
     }
 
     function exportCSV() {
       const { mode, filterDate, rows: reportRows } = getReportRowsData();
-      const rows = [['Tanggal', 'Bahan', 'Sistem', 'Fisik', 'Selisih', 'Peringatan']];
+      const rows = [['Tanggal', 'Bahan', 'Sistem', 'Spreadsheet', 'Fisik', 'Selisih', 'Peringatan']];
       reportRows.forEach(i => {
         rows.push([
           formatDateID(i.date),
           i.name,
           i.systemStock,
+          i.spreadsheetStock === null || i.spreadsheetStock === undefined ? '' : i.spreadsheetStock,
           i.physicalStock === null ? '' : i.physicalStock,
           formatDiff(i.diff),
           i.warning
         ]);
       });
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const suffix = mode === 'latest' ? 'terkini' : filterDate;
-      downloadFile(csv, `laporan-bahan-dtf-${suffix}.csv`, 'text/csv;charset=utf-8;');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = mode === 'date' ? filterDate : todayDate();
+      a.download = `database-bahan-dtf-${suffix}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function exportJSON() {
-      downloadFile(JSON.stringify(db, null, 2), 'backup-database-bahan-dtf-pwa.json', 'application/json');
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-stok-dtf-${todayDate()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function importJSON(event) {
@@ -1414,7 +1312,7 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (!Array.isArray(data.items)) throw new Error('Format tidak valid');
+          if (!Array.isArray(data.items)) throw new Error();
           db = {
             items: data.items.map(i => {
               const th = getThresholds(i);
@@ -1422,6 +1320,7 @@
                 ...i,
                 updatedAt: i.updatedAt || todayDate(),
                 systemStock: Math.round(Number(i.systemStock) || 0),
+                spreadsheetStock: parseStockVal(i.spreadsheetStock),
                 physicalStock: parseStockVal(i.physicalStock),
                 urgentAt: th.urgentAt,
                 warnAt: th.warnAt
@@ -1429,120 +1328,50 @@
             }),
             transactions: Array.isArray(data.transactions) ? data.transactions : []
           };
-          saveData();
-          alert('Backup berhasil dipulihkan.');
+          saveDB();
+          renderAll();
+          showToast('Backup berhasil dipulihkan');
         } catch (err) {
-          alert('Gagal membaca file backup JSON.');
+          alert('File JSON tidak valid.');
         }
       };
       reader.readAsText(file);
     }
 
-    function resetDemoData() {
-      if (!confirm('Reset data ke contoh 09/12/2026?')) return;
-      db = structuredClone(DEFAULT_DATA);
-      saveData();
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+      document.getElementById('sticky-save-bar').style.display = tabName === 'stok' ? 'block' : 'none';
     }
 
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
-    function renderAll() {
-      initDefaultDates();
-      renderSummary();
-      renderStok();
-      renderStatistik();
-      renderHistory();
-      renderStockTable();
-      renderReport();
-    }
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        renderList();
+      });
+    });
 
-    function startClock() {
-      const el = document.getElementById('live-clock');
-      if (!el) return;
-      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const update = () => {
-        const now = new Date();
-        const namaHari = hari[now.getDay()];
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const yyyy = now.getFullYear();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-        const ss = String(now.getSeconds()).padStart(2, '0');
-        el.textContent = `${namaHari}, ${dd}/${mm}/${yyyy} • ${hh}:${min}:${ss}`;
-      };
-      update();
-      setInterval(update, 1000);
-    }
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderList();
+    });
 
-    function saveAllStok() {
-      const dateVal = document.getElementById('global-date')?.value || todayDate();
-      let changedCount = 0;
+    document.getElementById('form-tambah').addEventListener('submit', handleTambahBahan);
 
-      for (const item of db.items) {
-        const sysEl = document.getElementById(`sys-${item.id}`);
-        const phyEl = document.getElementById(`phy-${item.id}`);
-        if (!sysEl || !phyEl) continue;
-
-        const sysVal = parseInt(sysEl.value, 10);
-        const phyVal = parseStockVal(phyEl.value);
-        if (isNaN(sysVal) || sysVal < 0) {
-          alert(`Stok sistem untuk ${item.name} harus angka 0 atau lebih.`);
-          return;
-        }
-        if (phyVal !== null && phyVal < 0) {
-          alert(`Stok fisik untuk ${item.name} tidak boleh kurang dari 0.`);
-          return;
-        }
-
-        const prevSys = item.systemStock;
-        const prevPhy = item.physicalStock;
-        const prevEffective = prevPhy !== null && prevPhy !== undefined ? prevPhy : prevSys;
-
-        item.updatedAt = dateVal;
-        item.systemStock = Math.round(sysVal);
-        item.physicalStock = phyVal;
-
-        const newEffective = phyVal !== null && phyVal !== undefined ? phyVal : item.systemStock;
-        const diffEffective = newEffective - prevEffective;
-        const usedQty = diffEffective < 0 ? Math.abs(diffEffective) : 0;
-        const inQty = diffEffective > 0 ? diffEffective : 0;
-
-        if (prevSys !== item.systemStock || prevPhy !== item.physicalStock) {
-          const warn = getPeringatan(item);
-          db.transactions.unshift({
-            id: String(Date.now()) + '-' + item.id,
-            date: dateVal,
-            time: nowTime(),
-            name: item.name,
-            systemStock: item.systemStock,
-            physicalStock: item.physicalStock,
-            diff: getDiff(item),
-            usedQty,
-            inQty,
-            warning: warn.text,
-            cellCls: warn.cellCls
-          });
-          changedCount++;
-        }
-      }
-
-      saveData();
-      alert(changedCount ? `Berhasil menyimpan ${changedCount} perubahan stok.` : 'Tanggal & data stok tersimpan.');
-    }
-
-    setupPWA();
-    startClock();
+    // Init
+    document.getElementById('input-date').value = todayDate();
+    document.getElementById('new-date').value = todayDate();
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
     renderAll();
-    loadFromXampp();
+    initStorageSync();
   </script>
 </body>
 </html>
