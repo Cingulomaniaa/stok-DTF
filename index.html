@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Stok DTF" />
-  <title>Database Bahan DTF</title>
+  <title>Database Bahan DTF - PWA</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -33,6 +33,40 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 48px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .install-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: none;
+    }
+    .install-btn.show {
+      display: inline-block;
     }
     .pwa-banner {
       background: #dbeafe;
@@ -178,6 +212,57 @@
       background: var(--bad-bg);
       color: var(--bad-text);
     }
+    .clock-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .clock-info {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .clock-date-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .clock-date-wrap label {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .clock-date-wrap input[type="date"] {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .global-save-wrap {
+      position: sticky;
+      bottom: 12px;
+      z-index: 9;
+      margin-top: 10px;
+    }
+    .global-save-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+    }
     .manual-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -190,7 +275,7 @@
     }
     @media (min-width: 560px) {
       .manual-grid {
-        grid-template-columns: 1.2fr 1fr 1fr 0.8fr;
+        grid-template-columns: 1fr 1fr 0.8fr;
       }
     }
     .manual-field label {
@@ -265,30 +350,48 @@
       border: 1px solid #fecaca;
       margin-top: 8px;
     }
-    .row-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+    .stat-month-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .row-actions button {
-      padding: 9px 8px;
-      border-radius: 8px;
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .stat-item-card {
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
       background: #f8fafc;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
     }
-    .row-actions button.save-btn {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .stat-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .row-actions button.sync-btn {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: #bfdbfe;
+    .stat-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
     }
     .table-wrap {
       overflow-x: auto;
@@ -336,14 +439,31 @@
   </style>
 </head>
 <body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>Database Bahan DTF</h1>
+      </div>
+      <button id="install-btn" class="install-btn" onclick="installPWA()">Instal App</button>
+    </div>
+  </header>
+
   <div class="container">
     <div id="ios-hint" class="pwa-banner" style="display:none;">
       Di iPhone/iPad (Safari): ketuk ikon <strong>Bagikan</strong> lalu pilih <strong>Tambah ke Layar Utama</strong> untuk memasang aplikasi ini.
     </div>
 
+    <div class="clock-bar">
+      <div class="clock-info" id="live-clock">Memuat hari &amp; waktu...</div>
+      <div class="clock-date-wrap">
+        <label for="global-date">Tanggal</label>
+        <input type="date" id="global-date" />
+      </div>
+    </div>
+
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('stok', this)">Stok DTF</button>
-      <button class="tab-btn" onclick="switchTab('opname', this)">Masuk / Keluar</button>
+      <button class="tab-btn" onclick="switchTab('statistik', this)">Statistik Bulan</button>
       <button class="tab-btn" onclick="switchTab('tambah', this)">+ Bahan</button>
       <button class="tab-btn" onclick="switchTab('laporan', this)">Tabel &amp; Laporan</button>
     </div>
@@ -363,73 +483,27 @@
         <button class="chip" onclick="setFilter('Cleaner', this)">Cleaner</button>
       </div>
       <div id="stok-list"></div>
+      <div class="global-save-wrap"><button type="button" class="global-save-btn" onclick="saveAllStok()">Simpan Semua Stok</button></div>
     </div>
 
-    <!-- PANEL TRANSAKSI MASUK / KELUAR -->
-    <div id="panel-opname" class="panel">
+    <!-- PANEL STATISTIK PERSENTASE PEMAKAIAN PER BULAN -->
+    <div id="panel-statistik" class="panel">
       <div class="card">
-        <h3 style="margin-top:0">Input Manual Tanggal, Sistem &amp; Fisik</h3>
-        <form onsubmit="handleOpname(event)">
-          <div class="form-group">
-            <label>Tanggal</label>
-            <input type="date" id="opname-date" required />
+        <div class="stat-month-bar">
+          <div>
+            <h3 style="margin:0">Statistik Pemakaian Bahan per Bulan</h3>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Persentase pemakaian &amp; jumlah bahan habis per bulan</div>
           </div>
-          <div class="form-group">
-            <label>Bahan</label>
-            <select id="opname-item" onchange="fillOpnameDefaults()"></select>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="month" id="stat-month" onchange="renderStatistik()" style="width:auto; padding:7px 10px; font-weight:700;" />
           </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>Sistem</label>
-              <input type="number" step="1" min="0" id="opname-system" required placeholder="0" />
-            </div>
-            <div class="form-group">
-              <label>Fisik (kosongkan jika belum cek)</label>
-              <input type="number" step="1" min="0" id="opname-physical" placeholder="Kosongkan jika belum cek" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Simpan Data</button>
-        </form>
+        </div>
+        <div class="summary-grid" id="stat-summary-grid"></div>
+        <div id="stat-bars-wrap"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">Catat Stok Masuk / Keluar</h3>
-        <form onsubmit="handleTransaksi(event)">
-          <div class="form-group">
-            <label>Tanggal</label>
-            <input type="date" id="trx-date" required />
-          </div>
-          <div class="form-group">
-            <label>Jenis Transaksi</label>
-            <select id="trx-type">
-              <option value="keluar">Stok Keluar (Pemakaian)</option>
-              <option value="masuk">Stok Masuk (Restok)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Bahan</label>
-            <select id="trx-item"></select>
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>Jumlah</label>
-              <input type="number" step="1" min="1" id="trx-qty" required placeholder="Contoh: 5" />
-            </div>
-            <div class="form-group">
-              <label>Target Stok</label>
-              <select id="trx-mode">
-                <option value="both">Sistem &amp; Fisik</option>
-                <option value="system_only">Sistem Saja</option>
-                <option value="physical_only">Fisik Saja</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0">Riwayat (Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan)</h3>
+        <h3 style="margin-top:0">Riwayat Opname &amp; Perubahan (Tanggal &amp; Jam)</h3>
         <div class="table-wrap" id="trx-history"></div>
       </div>
     </div>
@@ -485,14 +559,25 @@
     <!-- PANEL LAPORAN -->
     <div id="panel-laporan" class="panel">
       <div class="card">
-        <h3 style="margin-top:0">Tabel Laporan (Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan)</h3>
+        <div class="stat-month-bar">
+          <div>
+            <h3 style="margin:0">Tabel Laporan</h3>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Tanggal • Bahan • Sistem • Fisik • Selisih • Peringatan</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <select id="report-date-filter" onchange="renderStockTable()" style="width:auto; padding:7px 10px; font-weight:700; font-size:0.84rem;">
+              <option value="latest">Stok Terkini (Semua)</option>
+            </select>
+          </div>
+        </div>
+        <div id="report-date-info" style="font-size:0.78rem; color:var(--primary); font-weight:600; margin-bottom:8px;"></div>
         <div class="table-wrap" id="stock-table-wrap"></div>
       </div>
 
       <div class="card">
         <h3 style="margin-top:0">Ringkasan &amp; Export File</h3>
         <div id="report-summary" style="font-size:0.9rem; line-height:1.65;"></div>
-        <button class="btn btn-primary" style="margin-top:12px" onclick="exportCSV()">Export CSV (Tanggal, Bahan, Sistem, Fisik, Selisih, Peringatan)</button>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="exportCSV()">Export CSV (Sesuai Filter Tanggal)</button>
         <button class="btn btn-outline" onclick="exportJSON()">Backup Data (JSON)</button>
         <label style="margin-top:12px">Restore Backup JSON</label>
         <input type="file" accept=".json" onchange="importJSON(event)" />
@@ -596,12 +681,35 @@
       }
     }
 
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-btn');
+      if (btn) btn.classList.add('show');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('install-btn').classList.remove('show');
+    }
+
     function todayDate() {
       const d = new Date();
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function nowTime() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${min}`;
     }
 
     function formatDateID(dateStr) {
@@ -687,9 +795,12 @@
 
     function initDefaultDates() {
       const t = todayDate();
-      if (!document.getElementById('opname-date').value) document.getElementById('opname-date').value = t;
-      if (!document.getElementById('trx-date').value) document.getElementById('trx-date').value = t;
-      if (!document.getElementById('new-date').value) document.getElementById('new-date').value = t;
+      const newDateEl = document.getElementById('new-date');
+      if (newDateEl && !newDateEl.value) newDateEl.value = t;
+      const gDate = document.getElementById('global-date');
+      if (gDate && !gDate.value) gDate.value = t;
+      const statMonthEl = document.getElementById('stat-month');
+      if (statMonthEl && !statMonthEl.value) statMonthEl.value = t.slice(0, 7);
     }
 
     function switchTab(tab, btn) {
@@ -789,10 +900,6 @@
 
               <div class="manual-grid">
                 <div class="manual-field">
-                  <label>Tanggal</label>
-                  <input type="date" id="date-${item.id}" value="${item.updatedAt}" />
-                </div>
-                <div class="manual-field">
                   <label>Sistem</label>
                   <input type="number" step="1" min="0" id="sys-${item.id}" value="${item.systemStock}" oninput="previewCardDiff('${item.id}')" />
                 </div>
@@ -804,11 +911,6 @@
                   <label>Selisih</label>
                   <div class="selisih-pill" id="diff-${item.id}">${diffText}</div>
                 </div>
-              </div>
-
-              <div class="row-actions">
-                <button class="save-btn" onclick="saveCardManual('${item.id}')">Simpan</button>
-                <button class="sync-btn" onclick="syncToPhysical('${item.id}')">Samakan Sistem</button>
               </div>
             </div>
           `;
@@ -826,202 +928,168 @@
       diffEl.textContent = phy === null ? '-' : formatDiff(phy - sys);
     }
 
-    function saveCardManual(id) {
-      const item = db.items.find(i => i.id === id);
-      if (!item) return;
-
-      const dateVal = document.getElementById(`date-${id}`).value || todayDate();
-      const sysVal = parseInt(document.getElementById(`sys-${id}`).value, 10);
-      const phyVal = parseStockVal(document.getElementById(`phy-${id}`).value);
-
-      if (isNaN(sysVal) || sysVal < 0) {
-        alert('Stok sistem harus berupa angka 0 atau lebih.');
-        return;
-      }
-      if (phyVal !== null && phyVal < 0) {
-        alert('Stok fisik tidak boleh kurang dari 0.');
-        return;
-      }
-
-      item.updatedAt = dateVal;
-      item.systemStock = Math.round(sysVal);
-      item.physicalStock = phyVal;
-
-      const warn = getPeringatan(item);
-      db.transactions.unshift({
-        id: String(Date.now()),
-        date: dateVal,
-        name: item.name,
-        systemStock: item.systemStock,
-        physicalStock: item.physicalStock,
-        diff: getDiff(item),
-        warning: warn.text,
-        cellCls: warn.cellCls
-      });
-
-      saveData();
-      alert(`${item.name} tersimpan.`);
+    function formatMonthLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym || '-';
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const [y, m] = ym.split('-');
+      const idx = parseInt(m, 10) - 1;
+      return `${bulan[idx] || m} ${y}`;
     }
 
-    function syncToPhysical(id) {
-      const item = db.items.find(i => i.id === id);
-      if (!item) return;
-      const dateVal = document.getElementById(`date-${id}`)?.value || todayDate();
-      const phyVal = parseStockVal(document.getElementById(`phy-${id}`)?.value);
-      if (phyVal === null) {
-        alert('Isi stok fisik terlebih dahulu sebelum menyamakan sistem.');
+    function renderStatistik() {
+      const monthInput = document.getElementById('stat-month');
+      const selectedMonth = (monthInput && monthInput.value) || todayDate().slice(0, 7);
+
+      const usedMap = {};
+      const restockMap = {};
+      db.items.forEach(i => {
+        usedMap[i.name] = 0;
+        restockMap[i.name] = 0;
+      });
+
+      const chronological = [...db.transactions].reverse();
+      const lastKnownStock = {};
+
+      chronological.forEach(t => {
+        const name = t.name;
+        const currVal = t.physicalStock !== null && t.physicalStock !== undefined ? t.physicalStock : t.systemStock;
+        const trxMonth = (t.date || '').slice(0, 7);
+
+        let usedQty = 0;
+        let inQty = 0;
+
+        if (typeof t.usedQty === 'number' || typeof t.inQty === 'number') {
+          usedQty = Number(t.usedQty) || 0;
+          inQty = Number(t.inQty) || 0;
+        } else if (lastKnownStock[name] !== undefined) {
+          const delta = currVal - lastKnownStock[name];
+          if (delta < 0) usedQty = Math.abs(delta);
+          if (delta > 0) inQty = delta;
+        }
+
+        lastKnownStock[name] = currVal;
+
+        if (trxMonth === selectedMonth) {
+          usedMap[name] = (usedMap[name] || 0) + usedQty;
+          restockMap[name] = (restockMap[name] || 0) + inQty;
+        }
+      });
+
+      let totalUsedAll = 0;
+      let totalRestockAll = 0;
+      let activeUsedItems = 0;
+      let topItem = { name: '-', used: 0 };
+
+      const statsList = db.items.map(item => {
+        const used = usedMap[item.name] || 0;
+        const restock = restockMap[item.name] || 0;
+        const currentStock = item.physicalStock !== null && item.physicalStock !== undefined ? item.physicalStock : item.systemStock;
+        const totalPool = currentStock + used;
+        const pctDepleted = totalPool > 0 ? Math.round((used / totalPool) * 100) : 0;
+
+        totalUsedAll += used;
+        totalRestockAll += restock;
+        if (used > 0) activeUsedItems++;
+        if (used > topItem.used) topItem = { name: item.name, used };
+
+        return {
+          item,
+          used,
+          restock,
+          currentStock,
+          pctDepleted
+        };
+      });
+
+      const sumGrid = document.getElementById('stat-summary-grid');
+      if (sumGrid) {
+        sumGrid.innerHTML = `
+          <div class="stat-card"><div class="stat-label">Total Habis (${formatMonthLabel(selectedMonth)})</div><div class="stat-val" style="color:#dc2626;">${totalUsedAll}</div></div>
+          <div class="stat-card"><div class="stat-label">Total Restok Masuk</div><div class="stat-val" style="color:#1e3a8a;">${totalRestockAll}</div></div>
+          <div class="stat-card"><div class="stat-label">Bahan Terpakai</div><div class="stat-val">${activeUsedItems} / ${db.items.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Paling Banyak Habis</div><div class="stat-val" style="font-size:0.95rem;">${topItem.used > 0 ? `${topItem.name} (${topItem.used})` : '-'}</div></div>
+        `;
+      }
+
+      const barsWrap = document.getElementById('stat-bars-wrap');
+      if (!barsWrap) return;
+
+      if (!db.items.length) {
+        barsWrap.innerHTML = '<p style="font-size:0.85rem;color:var(--muted);">Belum ada data bahan.</p>';
         return;
       }
 
-      item.updatedAt = dateVal;
-      item.physicalStock = phyVal;
-      item.systemStock = phyVal;
+      barsWrap.innerHTML = statsList
+        .map(({ item, used, restock, currentStock, pctDepleted }) => {
+          const sharePct = totalUsedAll > 0 ? Math.round((used / totalUsedAll) * 100) : 0;
+          const barColor = pctDepleted >= 70 ? '#dc2626' : pctDepleted >= 35 ? '#d97706' : '#1d4ed8';
+          const swatchHtml = item.color ? `<span class="swatch" style="background:${item.color}"></span>` : '';
 
-      const warn = getPeringatan(item);
-      db.transactions.unshift({
-        id: String(Date.now()),
-        date: dateVal,
-        name: item.name,
-        systemStock: item.systemStock,
-        physicalStock: item.physicalStock,
-        diff: 0,
-        warning: warn.text,
-        cellCls: warn.cellCls
-      });
-      saveData();
-    }
-
-    function renderSelects() {
-      const opts = db.items
-        .map(i => {
-          const pText = i.physicalStock === null ? '-' : i.physicalStock;
-          return `<option value="${i.id}">${i.name} (Sistem: ${i.systemStock} | Fisik: ${pText})</option>`;
+          return `
+            <div class="stat-item-card">
+              <div class="stat-item-head">
+                <div class="item-title-wrap">
+                  ${swatchHtml}
+                  <div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-cat">${item.category} • Sisa stok: <strong>${currentStock}</strong></div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800; font-size:0.95rem; color:${barColor};">Habis: ${used} (${pctDepleted}%)</div>
+                  <div style="font-size:0.74rem; color:var(--muted);">Porsi pemakaian: ${sharePct}%</div>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${Math.min(100, pctDepleted)}%; background:${barColor};"></div>
+              </div>
+              <div class="stat-item-meta">
+                <span>Masuk bulan ini: <strong>+${restock}</strong></span>
+                <span>Terpakai dari stok tersedia: <strong>${pctDepleted}%</strong></span>
+              </div>
+            </div>
+          `;
         })
         .join('');
-
-      const opSel = document.getElementById('opname-item');
-      const trxSel = document.getElementById('trx-item');
-      const prevOp = opSel.value;
-      const prevTrx = trxSel.value;
-
-      opSel.innerHTML = opts;
-      trxSel.innerHTML = opts;
-
-      if (prevOp && db.items.some(i => i.id === prevOp)) opSel.value = prevOp;
-      if (prevTrx && db.items.some(i => i.id === prevTrx)) trxSel.value = prevTrx;
-      fillOpnameDefaults();
-    }
-
-    function fillOpnameDefaults() {
-      const id = document.getElementById('opname-item').value;
-      const item = db.items.find(i => i.id === id);
-      if (!item) return;
-      document.getElementById('opname-system').value = item.systemStock;
-      document.getElementById('opname-physical').value = item.physicalStock === null ? '' : item.physicalStock;
-    }
-
-    function handleOpname(e) {
-      e.preventDefault();
-      const dateVal = document.getElementById('opname-date').value || todayDate();
-      const id = document.getElementById('opname-item').value;
-      const sysVal = parseInt(document.getElementById('opname-system').value, 10);
-      const phyVal = parseStockVal(document.getElementById('opname-physical').value);
-      const item = db.items.find(i => i.id === id);
-      if (!item || isNaN(sysVal) || sysVal < 0) return;
-
-      item.updatedAt = dateVal;
-      item.systemStock = Math.round(sysVal);
-      item.physicalStock = phyVal;
-
-      const warn = getPeringatan(item);
-      db.transactions.unshift({
-        id: String(Date.now()),
-        date: dateVal,
-        name: item.name,
-        systemStock: item.systemStock,
-        physicalStock: item.physicalStock,
-        diff: getDiff(item),
-        warning: warn.text,
-        cellCls: warn.cellCls
-      });
-
-      saveData();
-      alert('Data berhasil disimpan.');
-    }
-
-    function handleTransaksi(e) {
-      e.preventDefault();
-      const dateVal = document.getElementById('trx-date').value || todayDate();
-      const type = document.getElementById('trx-type').value;
-      const id = document.getElementById('trx-item').value;
-      const qty = parseInt(document.getElementById('trx-qty').value, 10);
-      const mode = document.getElementById('trx-mode').value;
-      const item = db.items.find(i => i.id === id);
-      if (!item || isNaN(qty) || qty <= 0) return;
-
-      const delta = type === 'masuk' ? qty : -qty;
-      const updateSys = mode === 'both' || mode === 'system_only';
-      const updatePhy = mode === 'both' || mode === 'physical_only';
-
-      if (updateSys && item.systemStock + delta < 0) {
-        alert('Stok sistem tidak mencukupi.');
-        return;
-      }
-      if (updatePhy && item.physicalStock !== null && item.physicalStock + delta < 0) {
-        alert('Stok fisik tidak mencukupi.');
-        return;
-      }
-
-      if (updateSys) item.systemStock = Math.round(item.systemStock + delta);
-      if (updatePhy) {
-        const basePhy = item.physicalStock === null ? 0 : item.physicalStock;
-        item.physicalStock = Math.round(basePhy + delta);
-      }
-      item.updatedAt = dateVal;
-
-      const warn = getPeringatan(item);
-      db.transactions.unshift({
-        id: String(Date.now()),
-        date: dateVal,
-        name: item.name,
-        systemStock: item.systemStock,
-        physicalStock: item.physicalStock,
-        diff: getDiff(item),
-        warning: warn.text,
-        cellCls: warn.cellCls
-      });
-
-      document.getElementById('trx-qty').value = '';
-      saveData();
     }
 
     function renderHistory() {
       const el = document.getElementById('trx-history');
+      if (!el) return;
       if (!db.transactions.length) {
         el.innerHTML = '<p style="font-size:.85rem;color:#5c6778;">Belum ada riwayat perubahan.</p>';
         return;
       }
       const rows = db.transactions
         .slice(0, 30)
-        .map(
-          t => `
-          <tr>
-            <td>${formatDateID(t.date)}</td>
-            <td class="left"><strong>${t.name}</strong></td>
-            <td>${t.systemStock}</td>
-            <td>${t.physicalStock === null ? '' : t.physicalStock}</td>
-            <td>${formatDiff(t.diff)}</td>
-            <td class="${t.cellCls || ''}">${t.warning}</td>
-          </tr>
-        `
-        )
+        .map(t => {
+          let timeStr = t.time || '';
+          if (!timeStr && t.id) {
+            const rawMs = Number(String(t.id).split('-')[0]);
+            if (Number.isFinite(rawMs) && rawMs > 1000000000000) {
+              const dt = new Date(rawMs);
+              timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            }
+          }
+          const dateTimeLabel = timeStr ? `${formatDateID(t.date)} • ${timeStr}` : formatDateID(t.date);
+          return `
+            <tr>
+              <td>${dateTimeLabel}</td>
+              <td class="left"><strong>${t.name}</strong></td>
+              <td>${t.systemStock}</td>
+              <td>${t.physicalStock === null ? '' : t.physicalStock}</td>
+              <td>${formatDiff(t.diff)}</td>
+              <td class="${t.cellCls || ''}">${t.warning}</td>
+            </tr>
+          `;
+        })
         .join('');
 
       el.innerHTML = `
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th>
+              <th>Tanggal &amp; Jam</th>
               <th class="left">Bahan</th>
               <th>Sistem</th>
               <th>Fisik</th>
@@ -1034,20 +1102,120 @@
       `;
     }
 
+    function populateReportDateFilter() {
+      const sel = document.getElementById('report-date-filter');
+      if (!sel) return;
+      const prevVal = sel.value || 'latest';
+
+      const dateSet = new Set();
+      db.items.forEach(i => { if (i.updatedAt) dateSet.add(i.updatedAt); });
+      db.transactions.forEach(t => { if (t.date) dateSet.add(t.date); });
+
+      const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+      let opts = `<option value="latest">Stok Terkini (Semua Bahan)</option>`;
+      sortedDates.forEach(d => {
+        opts += `<option value="${d}">Riwayat Tanggal: ${formatDateID(d)}</option>`;
+      });
+      sel.innerHTML = opts;
+
+      if (prevVal === 'latest' || sortedDates.includes(prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = 'latest';
+      }
+    }
+
+    function getReportRowsData() {
+      const sel = document.getElementById('report-date-filter');
+      const filterDate = sel ? sel.value : 'latest';
+
+      if (!filterDate || filterDate === 'latest') {
+        return {
+          mode: 'latest',
+          filterDate: 'latest',
+          rows: db.items.map(i => {
+            const warn = getPeringatan(i);
+            return {
+              date: i.updatedAt,
+              name: i.name,
+              color: i.color,
+              textColor: i.textColor,
+              systemStock: i.systemStock,
+              physicalStock: i.physicalStock,
+              diff: getDiff(i),
+              warning: warn.text,
+              cellCls: warn.cellCls
+            };
+          })
+        };
+      }
+
+      const rows = [];
+      db.items.forEach(item => {
+        const upToDateTrx = db.transactions.find(t => t.name === item.name && (t.date || '') <= filterDate);
+        if (upToDateTrx) {
+          rows.push({
+            date: upToDateTrx.date,
+            name: item.name,
+            color: item.color,
+            textColor: item.textColor,
+            systemStock: upToDateTrx.systemStock,
+            physicalStock: upToDateTrx.physicalStock,
+            diff: upToDateTrx.diff,
+            warning: upToDateTrx.warning,
+            cellCls: upToDateTrx.cellCls
+          });
+        } else if ((item.updatedAt || '') <= filterDate) {
+          const warn = getPeringatan(item);
+          rows.push({
+            date: item.updatedAt,
+            name: item.name,
+            color: item.color,
+            textColor: item.textColor,
+            systemStock: item.systemStock,
+            physicalStock: item.physicalStock,
+            diff: getDiff(item),
+            warning: warn.text,
+            cellCls: warn.cellCls
+          });
+        }
+      });
+
+      return {
+        mode: 'history',
+        filterDate,
+        rows
+      };
+    }
+
     function renderStockTable() {
-      const rows = db.items
+      populateReportDateFilter();
+      const { mode, filterDate, rows: reportRows } = getReportRowsData();
+      const infoEl = document.getElementById('report-date-info');
+      if (infoEl) {
+        infoEl.textContent = mode === 'latest'
+          ? 'Menampilkan posisi stok terakhir dari seluruh bahan.'
+          : `Menampilkan posisi stok terakhir tercatat hingga tanggal ${formatDateID(filterDate)}.`;
+      }
+
+      if (!reportRows.length) {
+        document.getElementById('stock-table-wrap').innerHTML =
+          '<p style="font-size:.85rem;color:#5c6778;">Belum ada catatan laporan pada atau sebelum tanggal tersebut.</p>';
+        renderReport();
+        return;
+      }
+
+      const rows = reportRows
         .map(i => {
-          const d = getDiff(i);
-          const warn = getPeringatan(i);
           const bgStyle = i.color ? `style="background:${i.color};color:${i.textColor || '#111827'};font-weight:700;"` : '';
           return `
             <tr>
-              <td>${formatDateID(i.updatedAt)}</td>
+              <td>${formatDateID(i.date)}</td>
               <td class="left" ${bgStyle}>${i.name}</td>
               <td>${i.systemStock}</td>
               <td>${i.physicalStock === null ? '' : i.physicalStock}</td>
-              <td>${formatDiff(d)}</td>
-              <td class="${warn.cellCls}">${warn.text}</td>
+              <td>${formatDiff(i.diff)}</td>
+              <td class="${i.cellCls || ''}">${i.warning}</td>
             </tr>
           `;
         })
@@ -1068,6 +1236,7 @@
           <tbody>${rows}</tbody>
         </table>
       `;
+      renderReport();
     }
 
     function handleTambahBahan(e) {
@@ -1100,8 +1269,9 @@
     }
 
     function renderReport() {
-      const urgentList = db.items.filter(i => getPeringatan(i).text === 'SEGERA BELI').map(i => i.name);
-      const warnList = db.items.filter(i => getPeringatan(i).text === 'MENIPIS').map(i => i.name);
+      const { rows } = getReportRowsData();
+      const urgentList = rows.filter(i => i.warning === 'SEGERA BELI').map(i => i.name);
+      const warnList = rows.filter(i => i.warning === 'MENIPIS').map(i => i.name);
 
       document.getElementById('report-summary').innerHTML = `
         <span style="color:#dc2626;font-weight:700;">SEGERA BELI (${urgentList.length}):</span> ${urgentList.length ? urgentList.join(', ') : '-'}<br/>
@@ -1110,20 +1280,21 @@
     }
 
     function exportCSV() {
+      const { mode, filterDate, rows: reportRows } = getReportRowsData();
       const rows = [['Tanggal', 'Bahan', 'Sistem', 'Fisik', 'Selisih', 'Peringatan']];
-      db.items.forEach(i => {
-        const warn = getPeringatan(i);
+      reportRows.forEach(i => {
         rows.push([
-          formatDateID(i.updatedAt),
+          formatDateID(i.date),
           i.name,
           i.systemStock,
           i.physicalStock === null ? '' : i.physicalStock,
-          formatDiff(getDiff(i)),
-          warn.text
+          formatDiff(i.diff),
+          i.warning
         ]);
       });
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(csv, 'database-bahan-dtf-pwa.csv', 'text/csv;charset=utf-8;');
+      const suffix = mode === 'latest' ? 'terkini' : filterDate;
+      downloadFile(csv, `laporan-bahan-dtf-${suffix}.csv`, 'text/csv;charset=utf-8;');
     }
 
     function exportJSON() {
@@ -1181,13 +1352,89 @@
       initDefaultDates();
       renderSummary();
       renderStok();
-      renderSelects();
+      renderStatistik();
       renderHistory();
       renderStockTable();
       renderReport();
     }
 
+    function startClock() {
+      const el = document.getElementById('live-clock');
+      if (!el) return;
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const update = () => {
+        const now = new Date();
+        const namaHari = hari[now.getDay()];
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = `${namaHari}, ${dd}/${mm}/${yyyy} • ${hh}:${min}:${ss}`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function saveAllStok() {
+      const dateVal = document.getElementById('global-date')?.value || todayDate();
+      let changedCount = 0;
+
+      for (const item of db.items) {
+        const sysEl = document.getElementById(`sys-${item.id}`);
+        const phyEl = document.getElementById(`phy-${item.id}`);
+        if (!sysEl || !phyEl) continue;
+
+        const sysVal = parseInt(sysEl.value, 10);
+        const phyVal = parseStockVal(phyEl.value);
+        if (isNaN(sysVal) || sysVal < 0) {
+          alert(`Stok sistem untuk ${item.name} harus angka 0 atau lebih.`);
+          return;
+        }
+        if (phyVal !== null && phyVal < 0) {
+          alert(`Stok fisik untuk ${item.name} tidak boleh kurang dari 0.`);
+          return;
+        }
+
+        const prevSys = item.systemStock;
+        const prevPhy = item.physicalStock;
+        const prevEffective = prevPhy !== null && prevPhy !== undefined ? prevPhy : prevSys;
+
+        item.updatedAt = dateVal;
+        item.systemStock = Math.round(sysVal);
+        item.physicalStock = phyVal;
+
+        const newEffective = phyVal !== null && phyVal !== undefined ? phyVal : item.systemStock;
+        const diffEffective = newEffective - prevEffective;
+        const usedQty = diffEffective < 0 ? Math.abs(diffEffective) : 0;
+        const inQty = diffEffective > 0 ? diffEffective : 0;
+
+        if (prevSys !== item.systemStock || prevPhy !== item.physicalStock) {
+          const warn = getPeringatan(item);
+          db.transactions.unshift({
+            id: String(Date.now()) + '-' + item.id,
+            date: dateVal,
+            time: nowTime(),
+            name: item.name,
+            systemStock: item.systemStock,
+            physicalStock: item.physicalStock,
+            diff: getDiff(item),
+            usedQty,
+            inQty,
+            warning: warn.text,
+            cellCls: warn.cellCls
+          });
+          changedCount++;
+        }
+      }
+
+      saveData();
+      alert(changedCount ? `Berhasil menyimpan ${changedCount} perubahan stok.` : 'Tanggal & data stok tersimpan.');
+    }
+
     setupPWA();
+    startClock();
     renderAll();
   </script>
 </body>
