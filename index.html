@@ -49,6 +49,24 @@
       align-items: center;
       gap: 10px;
     }
+    .db-status {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .db-status.online {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .db-status.offline {
+      background: #fef08a;
+      color: #854d0e;
+    }
     header h1 {
       margin: 0;
       font-size: 1.15rem;
@@ -443,6 +461,7 @@
     <div class="header-row">
       <div>
         <h1>Database Bahan DTF</h1>
+        <span id="xampp-status" class="db-status">Memeriksa koneksi...</span>
       </div>
       <button id="install-btn" class="install-btn" onclick="installPWA()">Instal App</button>
     </div>
@@ -588,6 +607,92 @@
 
   <script>
     const STORAGE_KEY = 'db_bahan_dtf_pwa_v1';
+    // Terhubung langsung ke Cloudflare Worker 24 Jam
+    const CLOUDFLARE_WORKER_URL = 'https://stok-dtf-api-d4bf.arfansetyawann.workers.dev';
+
+    const isLocalXampp =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+
+    const REMOTE_API_URL = CLOUDFLARE_WORKER_URL.trim()
+      ? CLOUDFLARE_WORKER_URL.trim()
+      : (isLocalXampp ? './api.php' : '');
+
+    const REMOTE_LABEL = CLOUDFLARE_WORKER_URL.trim()
+      ? 'Terhubung: Cloudflare 24 Jam'
+      : 'Terhubung: XAMPP MySQL';
+
+    function setXamppStatus(connected, label) {
+      const el = document.getElementById('xampp-status');
+      if (!el) return;
+      el.className = 'db-status ' + (connected ? 'online' : 'offline');
+      el.textContent = label;
+    }
+
+    async function syncToXampp() {
+      if (!REMOTE_API_URL) {
+        setXamppStatus(false, 'Mode Offline (LocalStorage)');
+        return false;
+      }
+      try {
+        const res = await fetch(REMOTE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          setXamppStatus(true, REMOTE_LABEL);
+          return true;
+        }
+        setXamppStatus(false, 'Lokal (Gagal sync server)');
+        return false;
+      } catch (err) {
+        setXamppStatus(false, 'Mode Offline (LocalStorage)');
+        return false;
+      }
+    }
+
+    async function loadFromXampp() {
+      if (!REMOTE_API_URL) {
+        setXamppStatus(false, 'Mode Offline (LocalStorage)');
+        return;
+      }
+      try {
+        const res = await fetch(REMOTE_API_URL, { method: 'GET' });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setXamppStatus(false, 'Mode Offline (LocalStorage)');
+          return;
+        }
+        if (data.empty) {
+          // Jika database cloud/MySQL masih kosong, kirim data awal otomatis
+          await syncToXampp();
+          return;
+        }
+        db = {
+          items: Array.isArray(data.items)
+            ? data.items.map(i => {
+                const th = getThresholds(i);
+                return {
+                  ...i,
+                  updatedAt: i.updatedAt || todayDate(),
+                  systemStock: Math.round(Number(i.systemStock) || 0),
+                  physicalStock: parseStockVal(i.physicalStock),
+                  urgentAt: th.urgentAt,
+                  warnAt: th.warnAt
+                };
+              })
+            : [],
+          transactions: Array.isArray(data.transactions) ? data.transactions : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        setXamppStatus(true, REMOTE_LABEL);
+        renderAll();
+      } catch (err) {
+        setXamppStatus(false, 'Mode Offline (LocalStorage)');
+      }
+    }
 
     function createIconDataUrl(size) {
       const canvas = document.createElement('canvas');
@@ -791,6 +896,7 @@
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       renderAll();
+      syncToXampp();
     }
 
     function initDefaultDates() {
@@ -1436,6 +1542,7 @@
     setupPWA();
     startClock();
     renderAll();
+    loadFromXampp();
   </script>
 </body>
 </html>
